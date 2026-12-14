@@ -690,14 +690,25 @@ X(U_INSTALL_BTN, "立即更新", "立即更新", "Update now", "今すぐ更新"
 X(U_AUTO,
   "自动检查更新", "自動檢查更新", "Check for updates automatically", "自動で更新を確認", "업데이트 자동 확인",
   "Recherche automatique", "Automatisch nach Updates suchen", "Buscar automáticamente")
+X(U_RELEASES, "前往下载", "前往下載", "View release", "配布ページ", "다운로드", "Télécharger", "Download", "Descargar")
+X(U_PORTABLE,
+  "便携版会检查 GitHub 正式版。有新版时，请下载 portable 文件，退出后替换原文件。",
+  "可攜版會檢查 GitHub 正式版。請下載 portable 檔案，結束後替換原檔。",
+  "Portable mode checks GitHub releases. Download the portable EXE and replace it after exiting.",
+  "GitHub で更新を確認します。終了後にポータブル版の EXE を置き換えてください。",
+  "GitHub에서 확인합니다. 종료한 후 휴대용 EXE를 교체하세요.",
+  "Téléchargez la version portable sur GitHub. Quittez avant de remplacer le fichier EXE.",
+  "Portable EXE von GitHub herunterladen und nach dem Beenden ersetzen.",
+  "Descarga el EXE portátil de GitHub y reemplázalo después de salir.")
 X(U_HINT,
-  "只向 GitHub 查询最新版本号，不上传任何数据。", "只向 GitHub 查詢最新版本號，不上傳任何資料。",
-  "Only asks GitHub for the latest version. Nothing is uploaded.",
-  "GitHub に最新バージョンを問い合わせるだけで、データは送信しません。",
-  "GitHub에서 최신 버전만 확인하며 데이터는 보내지 않습니다.",
-  "Demande seulement la dernière version à GitHub. Rien n'est envoyé.",
-  "Fragt bei GitHub nur die neueste Version ab. Es wird nichts hochgeladen.",
-  "Solo consulta en GitHub la última versión. No se envía nada.")
+  "从 GitHub 检查正式版。点击“立即更新”后下载安装包，校验 SHA-256 并重启应用。",
+  "從 GitHub 檢查正式版。按「立即更新」後下載、驗證 SHA-256 並重啟程式。",
+  "Checks GitHub releases. Update now downloads the installer, verifies SHA-256 and restarts the app.",
+  "GitHub の正式版を確認します。更新時は SHA-256 を検証し、再起動します。",
+  "GitHub에서 확인합니다. 업데이트 시 SHA-256을 검증하고 앱을 다시 시작합니다.",
+  "Versions GitHub. La mise à jour vérifie SHA-256 et redémarre l’application.",
+  "GitHub-Releases. Das Update prüft SHA-256 und startet die App neu.",
+  "Versiones de GitHub. Al actualizar se verifica SHA-256 y se reinicia la aplicación.")
 X(A_VERSION,
   "版本：%s", "版本：%s", "Version %s", "バージョン：%s", "버전: %s", "Version %s", "Version %s", "Versión %s")
 X(A_RELEASE_DATE,

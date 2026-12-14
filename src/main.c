@@ -522,9 +522,8 @@ static void apply_config(const Config *c, bool force_keys)
         tray_add();
     else
         tray_remove();
-    /* the result is shown as a tray balloon: without the icon there is no point checking,
-     * nor in a portable copy, which the installer does not update */
-    bool check = SNIPWING_UPSTREAM_UPDATES && c->auto_update && c->tray && update_installed_copy();
+    /* the result is shown as a tray balloon: without the icon there is no point checking. */
+    bool check = SNIPWING_UPSTREAM_UPDATES && c->auto_update && c->tray;
     if (check && !D.update_timer) {
         D.update_timer = SetTimer(D.hwnd, TIMER_UPDATE, UPDATE_FIRST_MS, NULL) != 0;
     } else if (!check && D.update_timer) {

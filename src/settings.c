@@ -57,7 +57,6 @@ static struct {
     int start_page;
     bool busy;       /* an update check, download or install is running */
     bool installing; /* the installer is swapping files: keep the window open */
-    WCHAR tag[32];   /* newer release found by the check */
     WCHAR setup[MAX_PATH];
     bool reopen;     /* the language changed: show the window again, in that language */
     bool ocr_busy;   /* the text recognition module is being downloaded */
@@ -865,7 +864,7 @@ static DWORD WINAPI check_thread(void *p)
 
 static void upd_check(void)
 {
-    if (!SNIPWING_UPSTREAM_UPDATES || S.busy || S.portable)
+    if (!SNIPWING_UPSTREAM_UPDATES || S.busy)
         return;
     upd_buttons(false, false);
     upd_status(T(U_CHECKING));
@@ -881,8 +880,7 @@ static void upd_checked(int state)
     WCHAR t[96];
     switch (state) {
     case UPD_NEWER:
-        lstrcpynW(S.tag, g_upd.tag, COUNTOF(S.tag));
-        wsprintfW(t, T(U_NEWER), S.tag);
+        wsprintfW(t, T(U_NEWER), g_upd.tag);
         upd_status(t);
         upd_buttons(true, true);
         return;
@@ -912,7 +910,7 @@ static void fetch_progress(int pct, void *ctx)
 static DWORD WINAPI fetch_thread(void *p)
 {
     (void)p;
-    bool ok = update_download(S.tag, S.setup, COUNTOF(S.setup), fetch_progress, NULL);
+    bool ok = update_download(&g_upd, S.setup, COUNTOF(S.setup), fetch_progress, NULL);
     PostMessageW(S.dlg, WM_APP_UPD_FETCHED, ok, 0);
     return 0;
 }
@@ -949,8 +947,15 @@ static int daemon_pins(void)
 
 static void upd_install(void)
 {
-    if (!SNIPWING_UPSTREAM_UPDATES || S.busy || !S.tag[0])
+    if (!SNIPWING_UPSTREAM_UPDATES || S.busy || g_upd.state != UPD_NEWER)
         return;
+    if (S.portable || g_upd.portable) {
+        WCHAR url[256];
+        wsprintfW(url, L"https://" UPDATE_HOST UPDATE_REPO L"/releases/tag/%s", g_upd.tag);
+        if (!S.shell_exec || (INT_PTR)S.shell_exec(S.dlg, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
+            upd_status(T(U_DOWNLOAD_FAILED));
+        return;
+    }
     if (daemon_pins() > 0 &&
         MessageBoxW(S.dlg, T(U_CONFIRM), T(SETTINGS_TITLE), MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
         return;
@@ -1313,7 +1318,7 @@ static void page_command(HWND page, int id, int code, HWND ctl)
             S.cfg.block_fullscreen = d.block_fullscreen;
             CheckDlgButton(page, IDC_HK_FULLSCREEN, d.block_fullscreen ? BST_CHECKED : BST_UNCHECKED);
             S.cfg.block_apps[0] = 0;
-        } else if (page == S.page[PG_UPDATE] && !S.portable) {
+        } else if (page == S.page[PG_UPDATE]) {
             S.cfg.auto_update = d.auto_update;
             CheckDlgButton(page, IDC_U_AUTO, d.auto_update ? BST_CHECKED : BST_UNCHECKED);
         }
@@ -1366,8 +1371,6 @@ static const struct {
     unsigned char id; /* IDC_... */
 } kInstalledOnly[] = {
     {PG_GENERAL, IDC_AUTOSTART}, /* a shortcut to a file that may be somewhere else tomorrow */
-    {PG_UPDATE, IDC_U_CHECK},    /* an update is the installer: it would make an installation of this copy */
-    {PG_UPDATE, IDC_U_AUTO},     /* so none is looked for either: unticked, whatever the file says */
     {PG_OCR, IDC_O_INSTALL},     /* the module comes with the portable program or not at all */
     {PG_OCR, IDC_O_REMOVE},
 };
@@ -1523,8 +1526,12 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         HWND u = S.page[PG_UPDATE];
         wsprintfW(t, T(U_VERSION), SNIPWING_VERSION);
         SetDlgItemTextW(u, IDC_U_VERSION, t);
-        CheckDlgButton(u, IDC_U_AUTO, S.cfg.auto_update && !S.portable ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(u, IDC_U_AUTO, S.cfg.auto_update ? BST_CHECKED : BST_UNCHECKED);
         ShowWindow(GetDlgItem(u, IDC_U_INSTALL), SW_HIDE);
+        if (S.portable) {
+            SetDlgItemTextW(u, IDC_U_INSTALL, T(U_RELEASES));
+            SetDlgItemTextW(u, IDC_HINT, T(U_PORTABLE));
+        }
         if (!SNIPWING_UPSTREAM_UPDATES) {
             EnableWindow(GetDlgItem(u, IDC_U_CHECK), FALSE);
             EnableWindow(GetDlgItem(u, IDC_U_AUTO), FALSE);

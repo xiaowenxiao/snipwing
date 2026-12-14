@@ -7,6 +7,6 @@ set LDFLAGS=-nostdlib -nostartfiles -e start -s -Wl,--gc-sections -Wl,--nxcompat
  -Wl,--high-entropy-va
 gcc %CF% -Wl,--subsystem,windows -o build\qa\interaction-test.exe src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
  src\ov_paint.S build\qa\qa_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\arrow.c qa\menus.c src\spotlight.c src\privacy.c src\pin.c src\image.S ^
- src\config.c src\settings.c src\update.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
+ src\config.c src\settings.c src\update.c src\sha256.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
  src\ocr.c build\qa\qa_ocr.c src\ocr_table.c src\ocr_get.c qa\qa_scroll.c src\snap.c build\snipwing.res ^
  qa\overlay-test.c -Wl,--wrap=wWinMain -Wl,--wrap=refresh -Wl,--wrap=privacy_menu -Wl,--wrap=save_dialog -Wl,--wrap=clip_put_image -Wl,--wrap=also_save %LDFLAGS% -lkernel32 -luser32 -lgdi32 -ldwmapi -limm32 -luuid -lgcc

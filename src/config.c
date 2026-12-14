@@ -284,7 +284,9 @@ bool config_load(Config *c)
     c->tray = GetPrivateProfileIntW(L"snipwing", L"tray", 1, path) != 0;
     c->pin_top = GetPrivateProfileIntW(L"snipwing", L"pin_top", 1, path) != 0;
     c->pin_text = GetPrivateProfileIntW(L"snipwing", L"pin_text", 1, path) != 0;
-    c->auto_update = SNIPWING_UPSTREAM_UPDATES && GetPrivateProfileIntW(L"snipwing", L"auto_update", 1, path) != 0;
+    /* v26.1214.65068 always saved auto_update=0 even though the preference
+     * was disabled. Only the new key represents an actual user choice. */
+    c->auto_update = SNIPWING_UPSTREAM_UPDATES && GetPrivateProfileIntW(L"snipwing", L"check_releases", 1, path) != 0;
     c->exit_ask = GetPrivateProfileIntW(L"snipwing", L"exit_ask", 1, path) != 0;
     c->also_save = GetPrivateProfileIntW(L"snipwing", L"also_save", 0, path) != 0;
     c->remember_toolbar = GetPrivateProfileIntW(L"snipwing", L"remember_toolbar", 0, path) != 0;
@@ -338,7 +340,7 @@ static bool config_write(const WCHAR *path, const Config *c, const AnnotationSet
         str_addf(&s, L"%s=%s\r\n", kHkKeys[id], k);
     }
     str_addf(&s, L"block_fullscreen=%d\r\nblock_apps=%s\r\n", c->block_fullscreen ? 1 : 0, c->block_apps);
-    str_addf(&s, L"capture=%s\r\ntray=%d\r\nauto_update=%d\r\npin_top=%d\r\npin_text=%d\r\n", c->gdi ? L"gdi" : L"dxgi",
+    str_addf(&s, L"capture=%s\r\ntray=%d\r\ncheck_releases=%d\r\npin_top=%d\r\npin_text=%d\r\n", c->gdi ? L"gdi" : L"dxgi",
              c->tray ? 1 : 0, c->auto_update ? 1 : 0, c->pin_top ? 1 : 0, c->pin_text ? 1 : 0);
     str_addf(&s, L"exit_ask=%d\r\ntheme=%s\r\ndetect=%s\r\nalso_save=%d\r\nfile_name=%s\r\nsave_dir=", c->exit_ask ? 1 : 0,
              kThemes[c->theme], kDetects[c->detect], c->also_save ? 1 : 0, kNames[c->name]);

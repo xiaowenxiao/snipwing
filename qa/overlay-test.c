@@ -170,9 +170,12 @@ static int interaction_tests(void)
 {
     Config cfg;
     config_defaults(&cfg);
-    if (cfg.disable_wheel) return 55;
+    if (cfg.disable_wheel || !cfg.auto_update) return 55;
+    cfg.auto_update = false;
+    if (!config_save(&cfg) || !config_load(&cfg) || cfg.auto_update) return 81;
+    cfg.auto_update = true;
     cfg.disable_wheel = true;
-    if (!config_save(&cfg) || !config_load(&cfg) || !cfg.disable_wheel) return 56;
+    if (!config_save(&cfg) || !config_load(&cfg) || !cfg.disable_wheel || !cfg.auto_update) return 56;
     O[OV_DISABLE_WHEEL] = cfg.disable_wheel;
     put_int(OV_SIZE_IDX, 0);
     on_wheel(120);

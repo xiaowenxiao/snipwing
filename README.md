@@ -6,7 +6,7 @@
 
 **轻量常驻，极速截图。** 一次框选，完成标注、贴图或本地文字识别。
 
-Windows 10 / 11 x64 · 便携版仅 **355.5 KiB** · 免安装运行
+Windows 10 / 11 x64 · 便携版仅 **361.5 KiB** · 免安装运行
 
 [下载最新版（便携版 / 安装包）](https://github.com/xiaowenxiao/snipwing/releases/latest)
 
@@ -28,13 +28,13 @@ Windows 10 / 11 x64 · 便携版仅 **355.5 KiB** · 免安装运行
 
 ### 体积与内存实测
 
-| 项目 | v26.1214.65068 本机实测 |
+| 项目 | 本机实测 |
 | --- | --- |
-| 便携版 / 安装包 | 355.5 KiB / 453.5 KiB，均不含可选 OCR 模型 |
+| 便携版 / 安装包 | 361.5 KiB / 464 KiB，均不含可选 OCR 模型 |
 | 主进程内存（托盘空闲） | 专用工作集约 18.8 MiB，总工作集约 44.3 MiB |
 | 空闲 CPU 活动 | 连续观察 32 秒，每 4 秒采样一次，未观察到主进程 CPU 时间增长 |
 
-在一台 Windows x64 电脑上运行便携版，使用 DXGI，测试时关闭全局热键，无贴图、无 OCR 进程。总工作集已包含专用工作集，两项无需相加。实际占用会随屏幕分辨率、贴图数量和操作变化，表中数据不代表长截图或 OCR 的峰值。
+文件体积采用 v26.1214.66503 的发布包。内存和 CPU 数据来自 v26.1214.65068 便携版，在一台 Windows x64 电脑上运行，使用 DXGI，测试时关闭全局热键，无贴图、无 OCR 进程。总工作集已包含专用工作集，两项无需相加。实际占用会随屏幕分辨率、贴图数量和操作变化，表中数据不代表长截图或 OCR 的峰值。
 
 ## 标注与二次编辑
 
@@ -56,6 +56,16 @@ Windows 10 / 11 x64 · 便携版仅 **355.5 KiB** · 免安装运行
 
 OCR 模块可在首选项中安装。模型就绪后，识别在本机完成，选区 OCR 会跳过三种遮盖区域。切换长截图会重新抓取屏幕，已有标注和遮盖不会带入。
 
+## 在线更新
+
+右键托盘图标选择 **检查更新**，或打开 **首选项 → 更新**。默认开启自动检查，启用托盘时启动约 1 分钟后检查一次，此后每 24 小时检查一次。后台检查只提示，不会自动安装。
+
+- **安装版**　点击「立即更新」，程序从 [GitHub 正式版](https://github.com/xiaowenxiao/snipwing/releases/latest) 下载安装包，核对同一版本的 SHA-256 后再安装并重启。请先保存贴图。
+- **便携版**　点击「前往下载」，下载新版 `portable_x64.exe`，退出后替换原文件。
+- **命令行**　安装版可运行 `snipwing.com update --json` 检查版本，或用 `snipwing.com update --install` 安装新版。
+
+从早期未启用更新的版本升级，请先手动下载安装一次。此后可以在首选项中随时关闭自动检查。
+
 ## 构建与测试
 
 安装 [w64devkit](https://github.com/skeeto/w64devkit)，将其 `bin` 目录加入 PATH，在仓库根目录运行：
@@ -68,7 +78,7 @@ powershell.exe -NoProfile -File .\qa\run.ps1
 
 便携版 `snipwing.exe`、命令行工具 `snipwing.com` 和安装包 `snipwing_win_setup_amd64.exe` 输出到 `build/`。测试使用合成数据，示例图输出到 `build/qa/`。
 
-运行 `pack.bat` 后，可在 `build/release/v<版本号>/` 找到两个带版本号的 EXE、MIT 许可和 SHA-256 校验文件。请通过本仓库的 [Releases](https://github.com/xiaowenxiao/snipwing/releases) 手动更新。
+运行 `pack.bat` 后，可在 `build/release/v<版本号>/` 找到两个带版本号的 EXE、MIT 许可和 SHA-256 校验文件。发布时使用 `vYY.MMDD.SSSSS` 标签，先将版本化的两个 EXE、`LICENSE.txt` 和 `SHA256SUMS.txt` 上传至草稿，再发布为最新正式版。
 
 ## 项目来源与许可
 

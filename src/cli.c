@@ -101,7 +101,7 @@ static int cmd_update(int ac, WCHAR **av, bool json)
         if (!json)
             print(T(DOWNLOADING), false);
         code = EXIT_FAIL;
-        if (update_download(r.tag, setup, MAX_PATH, NULL, NULL)) {
+        if (update_download(&r, setup, MAX_PATH, NULL, NULL)) {
             Str cmd = {0};
             update_setup_cmd(&cmd, setup);
             STARTUPINFOW si = {sizeof si};

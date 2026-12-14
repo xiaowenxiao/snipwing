@@ -50,6 +50,7 @@ enum {
 #define COUNTOF(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
 /* ---- util.c ---------------------------------------------------------- */
+void sha256(const uint8_t *p, size_t n, uint8_t out[32]);
 void *mem_alloc(size_t n);            /* zero-filled, NULL on failure */
 void *mem_grow(void *p, size_t n);    /* realloc, new tail zero-filled */
 void mem_free(void *p);

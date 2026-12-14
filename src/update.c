@@ -1,7 +1,5 @@
-/* Update check: GitHub answers /releases/latest with a redirect to
- * /releases/tag/<newest tag>, so one request without following redirects gives
- * the newest version: no API, no JSON, no rate limit worries. The installer is
- * then at /releases/download/<tag>/snipwing_win_setup_amd64.exe.
+/* GitHub redirects /releases/latest to the stable tag. Resolve only our exact
+ * versioned artifact and its SHA256SUMS.txt entry, as produced by pack.bat.
  * WinHTTP is loaded on demand and uses the system proxy settings. */
 #include "update.h"
 #include <winhttp.h>
@@ -128,10 +126,99 @@ int version_cmp(const WCHAR *a, const WCHAR *b)
     return 0;
 }
 
-static bool tag_char_ok(WCHAR c)
+static bool release_tag(const WCHAR *s)
 {
-    return (c >= L'0' && c <= L'9') || (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || c == L'.' ||
-           c == L'-' || c == L'_';
+    if (!s || s[0] != L'v' || lstrlenW(s) != 14)
+        return false;
+    for (int i = 1; i < 14; ++i)
+        if ((i == 3 || i == 8) ? s[i] != L'.' : (s[i] < L'0' || s[i] > L'9'))
+            return false;
+    int month = (s[4] - '0') * 10 + s[5] - '0', day = (s[6] - '0') * 10 + s[7] - '0';
+    int seconds = 0;
+    for (int i = 9; i < 14; i++)
+        seconds = seconds * 10 + s[i] - '0';
+    return month >= 1 && month <= 12 && day >= 1 && day <= 31 && seconds < 86400;
+}
+
+static void asset_name(const UpdateResult *r, WCHAR name[80])
+{
+    wsprintfW(name, r->portable ? L"snipwing_%s_portable_x64.exe" : L"snipwing_%s_win_setup_amd64.exe", r->tag + 1);
+}
+
+typedef struct {
+    BYTE bytes[4096];
+    DWORD size;
+} Manifest;
+
+static bool collect_manifest(const void *data, DWORD n, void *ctx)
+{
+    Manifest *m = ctx;
+    if (n > sizeof m->bytes - m->size)
+        return false;
+    memcpy(m->bytes + m->size, data, n);
+    m->size += n;
+    return true;
+}
+
+/* Require exactly one checksum for the complete, case-sensitive file name. */
+static bool lookup_digest(const Manifest *m, const WCHAR *name, BYTE digest[32])
+{
+    DWORD len = lstrlenW(name);
+    bool found = false;
+    for (DWORD i = 0; i < m->size;) {
+        const BYTE *line = m->bytes + i;
+        DWORD n = 0;
+        while (i < m->size && m->bytes[i++] != '\n')
+            n++;
+        if (n && line[n - 1] == '\r')
+            n--;
+        if (n != 66 + len || line[64] != ' ' || line[65] != ' ')
+            continue;
+        DWORD j = 0;
+        while (j < len && name[j] == line[66 + j])
+            j++;
+        if (j != len)
+            continue;
+        if (found)
+            return false;
+        found = true;
+        for (j = 0; j < 64; ++j) {
+            int c = line[j];
+            if (c >= '0' && c <= '9')
+                c -= '0';
+            else if ((c | 32) >= 'a' && (c | 32) <= 'f')
+                c = (c | 32) - 'a' + 10;
+            else
+                return false;
+            if (j & 1)
+                digest[j / 2] |= c;
+            else
+                digest[j / 2] = (BYTE)(c << 4);
+        }
+    }
+    return found;
+}
+
+#define RELEASE_PATH UPDATE_REPO L"/releases/download/%s/%s"
+
+static bool release_ready(UpdateResult *r)
+{
+    Manifest m = {0};
+    WCHAR url[256], name[80];
+    DWORD status;
+    asset_name(r, name);
+    wsprintfW(url, RELEASE_PATH, r->tag, L"SHA256SUMS.txt");
+    if (!http_fetch(UPDATE_HOST, url, NULL, &status, collect_manifest, &m) || status != 200 ||
+        !lookup_digest(&m, name, r->digest))
+        return false;
+    /* Avoid advertising a partially published release. Never download the full
+     * installer on a timer. Close the probe immediately after the headers. */
+    Http h;
+    wsprintfW(url, RELEASE_PATH, r->tag, name);
+    bool ok = http_get(&h, UPDATE_HOST, url, L"Range: bytes=0-1\r\n", true, &status) &&
+              (status == 206 || status == 200);
+    http_close(&h);
+    return ok;
 }
 
 /* ---- check ------------------------------------------------------------------------- */
@@ -153,18 +240,13 @@ void update_check(UpdateResult *r)
             WCHAR loc[1024];
             DWORD sz = sizeof loc;
             if (WH.headers(h.r, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX, loc, &sz, WINHTTP_NO_HEADER_INDEX)) {
-                const WCHAR *t = wcsstr(loc, L"/releases/tag/");
-                if (t) {
-                    t += 14;
-                    int n = 0;
-                    while (n < COUNTOF(r->tag) - 1 && tag_char_ok(t[n]))
-                        n++;
-                    memcpy(r->tag, t, (size_t)n * sizeof(WCHAR));
-                    r->tag[n] = 0;
-                    if (n > 0)
-                        r->state = version_cmp(r->tag, SNIPWING_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
-                } else {
-                    r->state = UPD_NONE; /* sent to /releases: nothing published yet */
+                const WCHAR *prefix = L"https://" UPDATE_HOST UPDATE_REPO L"/releases/tag/";
+                if (wcsstr(loc, prefix) == loc && release_tag(loc + lstrlenW(prefix))) {
+                    lstrcpyW(r->tag, loc + lstrlenW(prefix));
+                    r->portable = !update_installed_copy();
+                    r->state = version_cmp(r->tag, SNIPWING_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
+                } else if (!lstrcmpW(loc, L"https://" UPDATE_HOST UPDATE_REPO L"/releases")) {
+                    r->state = UPD_NONE;
                 }
             }
         } else if (status == 404) {
@@ -172,27 +254,33 @@ void update_check(UpdateResult *r)
         }
     }
     http_close(&h);
+    if (r->state == UPD_NEWER && !release_ready(r))
+        r->state = UPD_ERROR;
 }
 
 /* ---- download ----------------------------------------------------------------------- */
 
-bool update_download(const WCHAR *tag, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx)
+static bool verified_setup(const BYTE *bytes, DWORD size, const BYTE expected[32])
 {
-    if (!SNIPWING_UPSTREAM_UPDATES)
+    if (size < 32 * 1024 || bytes[0] != 'M' || bytes[1] != 'Z')
         return false;
-    for (const WCHAR *p = tag; *p; p++)
-        if (!tag_char_ok(*p))
-            return false;
-    if (!*tag || !wh_load())
-        return false;
-    WCHAR tmp[MAX_PATH], part[MAX_PATH + 8], url[256];
-    DWORD n = GetTempPathW(MAX_PATH, tmp);
-    if (!n || n + lstrlenW(SETUP_FILE) + 8 >= MAX_PATH || cap < MAX_PATH)
-        return false;
-    wsprintfW(path, L"%s%s", tmp, SETUP_FILE);
-    wsprintfW(part, L"%s.part", path);
-    wsprintfW(url, L"%s/releases/download/%s/%s", UPDATE_REPO, tag, SETUP_FILE);
+    BYTE hash[32];
+    sha256(bytes, size, hash);
+    return !memcmp(hash, expected, sizeof hash);
+}
 
+bool update_download(const UpdateResult *r, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx)
+{
+    if (!SNIPWING_UPSTREAM_UPDATES || r->state != UPD_NEWER || r->portable || !release_tag(r->tag) ||
+        version_cmp(r->tag, SNIPWING_VERSION) <= 0 || !update_installed_copy() || !wh_load())
+        return false;
+    WCHAR tmp[MAX_PATH], url[256], name[80];
+    DWORD n = GetTempPathW(MAX_PATH, tmp);
+    if (!n || n + 48 >= MAX_PATH || cap < MAX_PATH)
+        return false;
+    wsprintfW(path, L"%ssnipwing-%lu-%lu.exe", tmp, GetCurrentProcessId(), GetTickCount());
+    asset_name(r, name);
+    wsprintfW(url, RELEASE_PATH, r->tag, name);
     Http h;
     DWORD status;
     bool ok = false;
@@ -201,46 +289,40 @@ bool update_download(const WCHAR *tag, WCHAR *path, int cap, void (*progress)(in
         if (!WH.headers(h.r, WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &len,
                         &sz, WINHTTP_NO_HEADER_INDEX))
             len = 0;
-        enum { BUF = 64 * 1024 };
-        BYTE *buf = mem_alloc(BUF); /* on the heap: a static buffer would sit in the exe's data */
-        HANDLE f = buf ? CreateFileW(part, GENERIC_WRITE | DELETE, FILE_SHARE_DELETE, NULL, CREATE_ALWAYS,
-                                     FILE_ATTRIBUTE_NORMAL, NULL)
-                       : INVALID_HANDLE_VALUE;
-        if (f != INVALID_HANDLE_VALUE) {
-            /* delete on close, so a cancelled or killed download leaves nothing in %TEMP% */
-            FILE_DISPOSITION_INFO del = {TRUE};
-            SetFileInformationByHandle(f, FileDispositionInfo, &del, sizeof del);
-            DWORD total = 0, got, w;
-            BYTE head[2] = {0, 0};
-            ok = true;
-            for (;;) {
-                if (!WH.read(h.r, buf, BUF, &got)) {
-                    ok = false;
+        enum { CHUNK = 64 * 1024, LIMIT = 64 * 1024 * 1024 };
+        DWORD total = 0, capacity = 0, got;
+        BYTE *buf = NULL;
+        while (len <= LIMIT && total <= LIMIT) {
+            if (capacity == total) {
+                DWORD next = capacity ? MINI(capacity * 2, LIMIT + 1) : CHUNK;
+                BYTE *grown = mem_grow(buf, next);
+                if (!grown)
                     break;
-                }
-                if (!got)
-                    break;
-                if (total < 2)
-                    memcpy(head + total, buf, MINI(2 - total, got));
-                if (!WriteFile(f, buf, got, &w, NULL) || w != got || total + got > 64u * 1024 * 1024) {
-                    ok = false;
-                    break;
-                }
-                total += got;
-                if (progress)
-                    progress(len ? (int)((unsigned long long)total * 100 / len) : -1, ctx);
+                buf = grown;
+                capacity = next;
             }
-            /* a Windows executable of plausible size, complete if the size was announced */
-            ok = ok && head[0] == 'M' && head[1] == 'Z' && total >= 32 * 1024 && (!len || total == len);
+            if (!WH.read(h.r, buf + total, MINI(capacity - total, CHUNK), &got))
+                break;
+            if (!got) {
+                ok = (!len || total == len) && verified_setup(buf, total, r->digest);
+                break;
+            }
+            total += got;
+            if (len && total > len)
+                break;
+            if (progress)
+                progress(len ? (int)((unsigned long long)total * 100 / len) : -1, ctx);
+        }
+        if (ok) {
+            HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+            ok = file != INVALID_HANDLE_VALUE;
             if (ok) {
-                del.DeleteFile = FALSE; /* keep it */
-                ok = SetFileInformationByHandle(f, FileDispositionInfo, &del, sizeof del) != 0;
+                DWORD written;
+                ok = WriteFile(file, buf, total, &written, NULL) && written == total;
+                ok = CloseHandle(file) && ok;
+                if (!ok)
+                    DeleteFileW(path);
             }
-            CloseHandle(f);
-            if (ok)
-                ok = MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING) != 0;
-            if (!ok)
-                DeleteFileW(part);
         }
         mem_free(buf);
     }

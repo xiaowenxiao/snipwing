@@ -21,10 +21,10 @@ windres --input-format=rc -O coff -I res -I build -DSNIPWING_CLI res\snipwing.rc
 
 gcc %CF% -Wl,--subsystem,windows -o build\snipwing.exe src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
  src\ov_paint.S src\ov_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\arrow.c src\toolbar.c src\spotlight.c src\privacy.c src\pin.c src\image.S ^
- src\config.c src\settings.c src\update.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
+ src\config.c src\settings.c src\update.c src\sha256.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
  src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c build\snipwing.res ^
  %LDFLAGS% -lkernel32 -luser32 -lgdi32 -ldwmapi -limm32 -luuid -lgcc || exit /b 1
-gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\snipwing.com src\start.S src\cli.c src\update.c src\util.c ^
+gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\snipwing.com src\start.S src\cli.c src\update.c src\sha256.c src\util.c ^
  src\ipc.c src\lang.c src\crt.c build\cli.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lgcc || exit /b 1
 
 rem The installer carries both files above as resources, so it is built last.

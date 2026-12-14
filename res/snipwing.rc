@@ -167,7 +167,7 @@ BEGIN
     LTEXT           "", IDC_U_STATUS, 74, 29, 138, 10
     PUSHBUTTON      "", IDC_U_INSTALL, 8, 46, 60, 15
     AUTOCHECKBOX    "", IDC_U_AUTO, 8, 70, 204, 12, WS_TABSTOP
-    LTEXT           "", IDC_HINT, 8, 86, 204, 20
+    LTEXT           "", IDC_HINT, 8, 86, 204, 46
     PUSHBUTTON      "", IDC_DEFAULTS, 152, 163, 60, 15
 END
 

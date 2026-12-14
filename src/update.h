@@ -3,19 +3,15 @@
 #pragma once
 #include "common.h"
 
-/* The local edition is distributed as an installer supplied by its maintainer. */
+/* Set to zero for builds without release checks. */
 #ifndef SNIPWING_UPSTREAM_UPDATES
-#define SNIPWING_UPSTREAM_UPDATES 0
+#define SNIPWING_UPSTREAM_UPDATES 1
 #endif
 
 #ifndef UPDATE_REPO /* a test build may point elsewhere */
 #define UPDATE_REPO L"/xiaowenxiao/snipwing"
 #endif
 #define UPDATE_HOST L"github.com"
-/* The installer: as build.bat makes it, and under this very name in every release.
- * Installed copies ask for it by name when they update, so it must not be renamed. */
-#define SETUP_FILE L"snipwing_win_setup_amd64.exe"
-
 typedef enum {
     UPD_ERROR,  /* no network, GitHub unreachable, ... */
     UPD_NONE,   /* no release published yet */
@@ -26,7 +22,9 @@ typedef enum {
 
 typedef struct {
     UpdState state;
-    WCHAR tag[32]; /* e.g. "v1.0.1" */
+    WCHAR tag[32]; /* vYY.MMDD.SSSSS */
+    BYTE digest[32]; /* SHA256SUMS.txt for this tag and asset */
+    bool portable;
 } UpdateResult;
 
 int version_cmp(const WCHAR *a, const WCHAR *b); /* "1.0.0" vs "v1.0.1": <0, 0, >0 */
@@ -34,9 +32,9 @@ int version_cmp(const WCHAR *a, const WCHAR *b); /* "1.0.0" vs "v1.0.1": <0, 0, 
 /* Blocking (a few seconds at most); call from a worker thread. */
 void update_check(UpdateResult *r);
 
-/* Download the installer of `tag` to %TEMP%. progress(percent, ctx) may be called
+/* Download the verified installer for this release to %TEMP%. progress(percent, ctx) may be called
  * repeatedly with 0..100, or with -1 when the size is unknown. Blocking. */
-bool update_download(const WCHAR *tag, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx);
+bool update_download(const UpdateResult *release, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx);
 
 /* GET https://host/path, following redirects; the body goes to sink piece by piece
  * (false from it ends the transfer). headers: more request headers, each ending in
