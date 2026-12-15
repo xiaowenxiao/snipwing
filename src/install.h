@@ -1,16 +1,16 @@
 /* Where the installer puts things, shared by the installer and the uninstaller.
  * Per-user, no admin rights, no registry: the Start menu shortcut is the only record of
- * where snipwing was installed, and the installer reads it to find an installation. */
+ * where snipz was installed, and the installer reads it to find an installation. */
 #pragma once
 #include "lang.h"
 
-#define INSTALL_DIR L"%LOCALAPPDATA%\\Programs\\snipwing" /* unless another folder is chosen */
-#define MENU_FOLDER L"snipwing"                  /* under the user's Start menu Programs */
-#define MENU_APP_LNK L"snipwing.lnk"
-#define STARTUP_LNK L"snipwing.lnk"              /* under the user's Startup folder (same as the preferences) */
+#define INSTALL_DIR L"%LOCALAPPDATA%\\Programs\\snipz" /* unless another folder is chosen */
+#define MENU_FOLDER L"snipz"                  /* under the user's Start menu Programs */
+#define MENU_APP_LNK L"snipz.lnk"
+#define STARTUP_LNK L"snipz.lnk"              /* under the user's Startup folder (same as the preferences) */
 
 /* The uninstaller's shortcut in MENU_FOLDER is named in the installer's language
- * ("Uninstall snipwing.lnk", "卸载 snipwing.lnk"). The installer writes the one of its
+ * ("Uninstall snipz.lnk", "卸载 snipz.lnk"). The installer writes the one of its
  * language and removes the others; the uninstaller removes them all. */
 #define UNINSTALL_LNK_MAX 64
 static inline void uninstall_lnk(int lang, WCHAR *out)
@@ -19,4 +19,4 @@ static inline void uninstall_lnk(int lang, WCHAR *out)
     lstrcatW(out, L".lnk");
 }
 
-int uninstall_main(bool silent); /* `snipwing.exe --uninstall [/S]` */
+int uninstall_main(bool silent); /* `snipz.exe --uninstall [/S]` */

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="-192 -192 384 384">
+<defs>
+  <path id="bolt" d="M99.5 -136 L32.5 -15 H92.5 L-99.5 136 L-28.5 26 H-98.5 Z"/>
+  <g id="app">
+    <rect x="-184" y="-184" width="368" height="368" rx="92" fill="#daff38"/>
+    <g stroke="#101318" stroke-width="30" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-49 -119H-119V-52 M49 119H119V52"/>
+    </g>
+    <use xlink:href="#bolt" fill="#101318"/>
+  </g>
+</defs>
+<use xlink:href="#app"/>
+</svg>

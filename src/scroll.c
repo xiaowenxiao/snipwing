@@ -38,7 +38,7 @@
 #include <dwmapi.h>
 #include <math.h>
 
-#define LONG_CLASS L"snipwing.long"
+#define LONG_CLASS L"snipz.long"
 #define STRIPS 8
 #define MAX_ROWS 32000        /* of the long picture */
 #define MAX_PIXELS 40000000   /* and of its size: 160 MB */
@@ -517,7 +517,7 @@ static LRESULT CALLBACK long_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 
 static HWND make(DWORD ex, int x, int y, int w, int h)
 {
-    HWND wnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex, LONG_CLASS, L"snipwing", WS_POPUP, x, y, w, h, NULL,
+    HWND wnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex, LONG_CLASS, L"snipz", WS_POPUP, x, y, w, h, NULL,
                                NULL, GetModuleHandleW(NULL), NULL);
     if (wnd) {
         SetWindowDisplayAffinity(wnd, 0x11); /* WDA_EXCLUDEFROMCAPTURE: never part of what is read from the screen */
@@ -640,7 +640,7 @@ static void long_done(int button)
             return; /* ended while the dialog was open, maybe by a capture that began another */
         if (done && !image_save(path, L.canvas, L.w, L.w, L.rows)) {
             done = false;
-            MessageBoxW(NULL, T(OV_SAVE_FAILED), L"snipwing", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+            MessageBoxW(NULL, T(OV_SAVE_FAILED), L"snipz", MB_OK | MB_ICONWARNING | MB_TOPMOST);
             if (!L.on || mine != begun)
                 return;
         }
@@ -656,7 +656,7 @@ static void long_done(int button)
         if (!done) {
             unsigned mine = begun;
             hotkeys(false);
-            MessageBoxW(L.bar, T(OV_COPY_FAILED), L"snipwing", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+            MessageBoxW(L.bar, T(OV_COPY_FAILED), L"snipz", MB_OK | MB_ICONWARNING | MB_TOPMOST);
             if (!L.on || mine != begun)
                 return;
             hotkeys(true);
@@ -700,11 +700,11 @@ bool long_begin(void)
     RECT rc = {sh->vx + sel->left, sh->vy + sel->top, sh->vx + sel->right, sh->vy + sel->bottom};
     int w = rc.right - rc.left, h = rc.bottom - rc.top;
     if (w < 32 || h < 32) {
-        MessageBoxW(owner, T(LONG_SMALL), L"snipwing", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(owner, T(LONG_SMALL), L"snipz", MB_OK | MB_ICONINFORMATION);
         return false;
     }
     if (*(int *)(O + OV_NANN) || O[OV_HAS_ACT] || (O[OV_TE_ON] && *(int *)(O + OV_TE_LEN))) {
-        if (MessageBoxW(owner, T(LONG_DISCARD), L"snipwing",
+        if (MessageBoxW(owner, T(LONG_DISCARD), L"snipz",
                         MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING | MB_TOPMOST) != IDYES || !ov_active())
             return false;
     }
@@ -768,6 +768,6 @@ bool long_begin(void)
     return true;
 failed:
     long_end();
-    MessageBoxW(owner, T(OV_RENDER_FAILED), L"snipwing", MB_OK | MB_ICONWARNING);
+    MessageBoxW(owner, T(OV_RENDER_FAILED), L"snipz", MB_OK | MB_ICONWARNING);
     return false;
 }

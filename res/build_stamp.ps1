@@ -11,9 +11,9 @@ $date = $time.ToString('yyyy-MM-dd', $culture)
 $fixedVersion = '{0},{1},{2},{3}' -f ($time.Year % 100), ($time.Month * 100 + $time.Day), `
     ($time.Hour * 100 + $time.Minute), $time.Second
 @(
-    ('#define SNIPWING_VERSION L"{0}"' -f $version)
-    ('#define SNIPWING_VERSION_TEXT "{0}"' -f $version)
-    ('#define SNIPWING_VERSION_FIXED {0}' -f $fixedVersion)
-    ('#define SNIPWING_RELEASE_DATE L"{0}"' -f $date)
-    ('#define SNIPWING_BUILD_DETAILS "Release date: {0} (UTC+08:00)"' -f $date)
+    ('#define SNIPZ_VERSION L"{0}"' -f $version)
+    ('#define SNIPZ_VERSION_TEXT "{0}"' -f $version)
+    ('#define SNIPZ_VERSION_FIXED {0}' -f $fixedVersion)
+    ('#define SNIPZ_RELEASE_DATE L"{0}"' -f $date)
+    ('#define SNIPZ_BUILD_DETAILS "Release date: {0} (UTC+08:00)"' -f $date)
 ) | Set-Content -Encoding ASCII -LiteralPath 'build/build_stamp.h'

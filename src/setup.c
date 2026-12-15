@@ -1,26 +1,26 @@
-/* snipwing_win_setup_amd64.exe: the installer.
+/* snipz_win_setup_amd64.exe: the installer.
  *
  * Per-user (no admin, no UAC), no registry. Copies the two program files that are
- * embedded as resources into the install folder, adds a Start menu folder (snipwing and
- * its uninstaller), optionally the Startup shortcut, then starts snipwing. The new files
- * are written first (*.new); only then is a running snipwing closed and both files
+ * embedded as resources into the install folder, adds a Start menu folder (snipz and
+ * its uninstaller), optionally the Startup shortcut, then starts snipz. The new files
+ * are written first (*.new); only then is a running snipz closed and both files
  * swapped in, or neither. Replaced files are moved aside as *.old (allowed even while
- * they run); snipwing deletes them on its next start.
+ * they run); snipz deletes them on its next start.
  *
- * The install folder: the one given with /D=, else where snipwing is installed already
- * (the folder its Start menu shortcut points into), else %LOCALAPPDATA%\Programs\snipwing.
+ * The install folder: the one given with /D=, else where snipz is installed already
+ * (the folder its Start menu shortcut points into), else %LOCALAPPDATA%\Programs\snipz.
  * A first install may choose another folder in the window; an installation is replaced
  * where it is (to move it, uninstall it first).
  *
- *   snipwing_win_setup_amd64.exe            window: the folder, and two checkboxes: start with
+ *   snipz_win_setup_amd64.exe            window: the folder, and two checkboxes: start with
  *                                           Windows, and the text recognition module (off unless
- *                                           ticked: snipwing then downloads it, in its preferences)
- *   snipwing_win_setup_amd64.exe /S         silent; a fresh install turns start with Windows on
- *   snipwing_win_setup_amd64.exe /update    silent, keeps the current choice
- *   ... "/D=C:\some folder\snipwing"        into that folder (a whole path; not a drive by itself)
+ *                                           ticked: snipz then downloads it, in its preferences)
+ *   snipz_win_setup_amd64.exe /S         silent; a fresh install turns start with Windows on
+ *   snipz_win_setup_amd64.exe /update    silent, keeps the current choice
+ *   ... "/D=C:\some folder\snipz"        into that folder (a whole path; not a drive by itself)
  * Exit code 0 = installed, 1 = failed or cancelled.
  *
- * The window speaks the language snipwing is set to (an installed snipwing.ini),
+ * The window speaks the language snipz is set to (an installed snipz.ini),
  * else the language of Windows. */
 #include "common.h"
 #include "install.h"
@@ -89,13 +89,13 @@ static bool set_dir(const WCHAR *dir)
         return false;
     while (n > 0 && full[n - 1] == L'\\')
         full[--n] = 0;
-    if (!join(I.exe, full, L"snipwing.exe"))
+    if (!join(I.exe, full, L"snipz.exe"))
         return false;
     lstrcpyW(I.dir, full);
     return true;
 }
 
-/* Where snipwing is installed: the folder its Start menu shortcut points into, if the
+/* Where snipz is installed: the folder its Start menu shortcut points into, if the
  * program is still there. The shortcut is read as it is, nothing is searched for. */
 static bool installed_dir(WCHAR *dir)
 {
@@ -113,7 +113,7 @@ static bool installed_dir(WCHAR *dir)
         IShellLinkW_Release(sl);
     }
     WCHAR *name = wcsrchr(exe, L'\\');
-    if (!name || lstrcmpiW(name + 1, L"snipwing.exe") || !exists(exe))
+    if (!name || lstrcmpiW(name + 1, L"snipz.exe") || !exists(exe))
         return false;
     *name = 0;
     lstrcpyW(dir, exe);
@@ -121,7 +121,7 @@ static bool installed_dir(WCHAR *dir)
 }
 
 /* The folder picker of Windows. The program gets a folder of its own in what was picked,
- * unless a folder named snipwing was picked. */
+ * unless a folder named snipz was picked. */
 static bool browse(HWND owner)
 {
     IFileOpenDialog *d = NULL;
@@ -142,8 +142,8 @@ static bool browse(HWND owner)
                 while (n > 0 && dir[n - 1] == L'\\')
                     dir[--n] = 0;
                 const WCHAR *last = wcsrchr(dir, L'\\');
-                if (lstrcmpiW(last ? last + 1 : dir, L"snipwing"))
-                    lstrcatW(dir, L"\\snipwing");
+                if (lstrcmpiW(last ? last + 1 : dir, L"snipz"))
+                    lstrcatW(dir, L"\\snipz");
                 ok = set_dir(dir);
             }
             CoTaskMemFree(path);
@@ -157,7 +157,7 @@ static bool browse(HWND owner)
 /* Close the background process (and its pins). Helper processes started from the
  * installed exe (preferences, save dialog) may keep running: their exe is moved aside.
  * One that runs as administrator never gets WM_CLOSE from here, but takes the commands
- * of snipwing.com: left running, it would go on as the old version until a restart. */
+ * of snipz.com: left running, it would go on as the old version until a restart. */
 static void stop_running(void)
 {
     HWND d = FindWindowW(DAEMON_CLASS, NULL);
@@ -181,8 +181,8 @@ static void stop_running(void)
 static const struct {
     int id;
     const WCHAR *name;
-} kFiles[] = {{IDR_APP_EXE, L"snipwing.exe"}, {IDR_APP_COM, L"snipwing.com"},
-              {IDR_LICENSE, L"snipwing.LICENSE.txt"}};
+} kFiles[] = {{IDR_APP_EXE, L"snipz.exe"}, {IDR_APP_COM, L"snipz.com"},
+              {IDR_LICENSE, L"snipz.LICENSE.txt"}};
 static bool g_had[COUNTOF(kFiles)]; /* the file existed and was moved to *.old by swap() */
 
 static bool paths(int i, WCHAR *path, WCHAR *tmp, WCHAR *old)
@@ -237,7 +237,7 @@ static bool swap(int i)
     if (!paths(i, path, tmp, old))
         return false;
     /* an .old from the last update may still run (a window left open): move it to a
-     * unique name; snipwing deletes every snipwing.*.old on its next start */
+     * unique name; snipz deletes every snipz.*.old on its next start */
     if (!DeleteFileW(old) && exists(old) && lstrlenW(path) + 16 < MAX_PATH) {
         WCHAR aside[MAX_PATH];
         wsprintfW(aside, L"%s.%lu.old", path, GetTickCount());
@@ -274,7 +274,7 @@ static void delete_new(void)
             DeleteFileW(tmp);
 }
 
-/* autostart: 1 on, 0 off, -1 leave as it is. ocr: have snipwing download its text
+/* autostart: 1 on, 0 off, -1 leave as it is. ocr: have snipz download its text
  * recognition module (its preferences open on that page and begin). */
 static bool install(int autostart, bool ocr)
 {
@@ -282,7 +282,7 @@ static bool install(int autostart, bool ocr)
     if (e != ERROR_SUCCESS && e != ERROR_ALREADY_EXISTS && e != ERROR_FILE_EXISTS)
         return false;
     for (int i = 0; i < COUNTOF(kFiles); i++)
-        if (!write_new(i)) { /* e.g. disk full: snipwing keeps running untouched */
+        if (!write_new(i)) { /* e.g. disk full: snipz keeps running untouched */
             delete_new();
             return false;
         }
@@ -319,8 +319,8 @@ static bool install(int autostart, bool ocr)
                 DeleteFileW(lnk);
         }
     }
-    /* Start snipwing again: the new version, or the old one if the swap failed.
-     * Break away from a terminal's job (`snipwing update --install`) like the CLI does. */
+    /* Start snipz again: the new version, or the old one if the swap failed.
+     * Break away from a terminal's job (`snipz update --install`) like the CLI does. */
     if (!exists(I.exe)) { /* last resort: never leave the folder without a working exe */
         WCHAR o[MAX_PATH + 8];
         wsprintfW(o, L"%s.old", I.exe);
@@ -373,7 +373,7 @@ static INT_PTR CALLBACK dlg_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         lf.lfHeight = lf.lfHeight * 4 / 3;
         I.title_font = CreateFontIndirectW(&lf);
         SendDlgItemMessageW(h, IDC_S_TITLE, WM_SETFONT, (WPARAM)I.title_font, TRUE);
-        SetDlgItemTextW(h, IDC_S_TITLE, L"snipwing " SNIPWING_VERSION);
+        SetDlgItemTextW(h, IDC_S_TITLE, L"snipz " SNIPZ_VERSION);
         SetWindowTextW(h, T(S_CAPTION));
         SetDlgItemTextW(h, IDC_S_SUB, T(S_SUB));
         SetDlgItemTextW(h, IDC_S_AUTOSTART, T(S_AUTOSTART));
@@ -405,7 +405,7 @@ static INT_PTR CALLBACK dlg_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             if (ok) {
                 I.done = true;
                 WCHAR ini[MAX_PATH]; /* own settings may use other keys */
-                bool own = join(ini, I.dir, L"snipwing.ini") && exists(ini);
+                bool own = join(ini, I.dir, L"snipz.ini") && exists(ini);
                 SetDlgItemTextW(h, IDC_S_PATH, own ? T(S_DONE_OWN) : T(S_DONE));
                 ShowWindow(GetDlgItem(h, IDC_S_AUTOSTART), SW_HIDE);
                 ShowWindow(GetDlgItem(h, IDC_S_OCR), SW_HIDE);
@@ -465,7 +465,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         if (!ExpandEnvironmentStringsW(INSTALL_DIR, dir, MAX_PATH) || dir[0] == L'%' || !set_dir(dir))
             return 1;
     }
-    lang_init(join(ini, I.dir, L"snipwing.ini") ? ini : L"");
+    lang_init(join(ini, I.dir, L"snipz.ini") ? ini : L"");
     if (silent || update)
         return install(update || exists(I.exe) ? -1 : 1, false) ? 0 : 1;
     return (int)lang_dialog_box(inst, IDD_SETUP, NULL, dlg_proc);

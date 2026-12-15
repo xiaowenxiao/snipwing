@@ -1,5 +1,5 @@
 /* Settings file and hotkey names.
- * snipwing.ini lives next to the exe;
+ * snipz.ini lives next to the exe;
  * without it everything uses the defaults. */
 #include "config.h"
 #include "lang.h"
@@ -158,7 +158,7 @@ void config_defaults(Config *c)
     c->tray = true;
     c->pin_top = true;
     c->pin_text = true;
-    c->auto_update = SNIPWING_UPSTREAM_UPDATES;
+    c->auto_update = SNIPZ_UPSTREAM_UPDATES;
     c->exit_ask = true;
 }
 
@@ -166,7 +166,7 @@ void config_path(WCHAR *out, int cap) { ini_path(out, cap); }
 
 static int read_ocr_profile(const WCHAR *path)
 {
-    UINT profile = GetPrivateProfileIntW(L"snipwing", L"ocr_profile", OCR_TINY, path);
+    UINT profile = GetPrivateProfileIntW(L"snipz", L"ocr_profile", OCR_TINY, path);
     return profile < OCR_PROFILE_COUNT ? (int)profile : OCR_TINY;
 }
 
@@ -182,7 +182,7 @@ static const WCHAR *kHkKeys[HK_COUNT] = {NULL,           L"hotkey",     L"quick_
 static const WCHAR *kThemes[] = {L"auto", L"light", L"dark"}; /* by THEME_* */
 static const WCHAR *kDetects[] = {L"controls", L"windows", L"elements"}; /* by DETECT_* */
 /* the file names: two or more of y M d H m s in a row stand for that part of the time */
-static const WCHAR *kNames[NAME_COUNT] = {L"snipwing_yyyy-MM-dd_HH-mm-ss",   L"snipwing_yyyyMMdd_HHmmss",
+static const WCHAR *kNames[NAME_COUNT] = {L"snipz_yyyy-MM-dd_HH-mm-ss",   L"snipz_yyyyMMdd_HHmmss",
                                           L"Screenshot_yyyy-MM-dd_HH-mm-ss", L"Screenshot_yyyyMMdd_HHmmss",
                                           L"yyyy-MM-dd_HH-mm-ss",            L"yyyyMMdd_HHmmss",
                                           L"yyyyMMddHHmmss"};
@@ -256,7 +256,7 @@ static void ini_utf8(const char *text, const char *key, WCHAR *out, int cap)
 static int ini_pick(const WCHAR *path, const WCHAR *key, const WCHAR *const *k, int n)
 {
     WCHAR v[64];
-    GetPrivateProfileStringW(L"snipwing", key, k[0], v, COUNTOF(v), path);
+    GetPrivateProfileStringW(L"snipz", key, k[0], v, COUNTOF(v), path);
     for (int i = n - 1; i > 0; i--)
         if (arg_eq(v, k[i]))
             return i;
@@ -273,26 +273,26 @@ bool config_load(Config *c)
     WCHAR v[64];
     for (int id = 1; id < HK_COUNT; id++) {
         UINT mod, vk;
-        GetPrivateProfileStringW(L"snipwing", kHkKeys[id], L"\x1F", v, COUNTOF(v), path);
+        GetPrivateProfileStringW(L"snipz", kHkKeys[id], L"\x1F", v, COUNTOF(v), path);
         if (v[0] != 0x1F && hotkey_parse(v, &mod, &vk)) { /* a bad value keeps the default */
             c->mod[id] = mod;
             c->vk[id] = vk;
         }
     }
-    GetPrivateProfileStringW(L"snipwing", L"capture", L"dxgi", v, COUNTOF(v), path);
+    GetPrivateProfileStringW(L"snipz", L"capture", L"dxgi", v, COUNTOF(v), path);
     c->gdi = arg_eq(v, L"gdi");
-    c->tray = GetPrivateProfileIntW(L"snipwing", L"tray", 1, path) != 0;
-    c->pin_top = GetPrivateProfileIntW(L"snipwing", L"pin_top", 1, path) != 0;
-    c->pin_text = GetPrivateProfileIntW(L"snipwing", L"pin_text", 1, path) != 0;
+    c->tray = GetPrivateProfileIntW(L"snipz", L"tray", 1, path) != 0;
+    c->pin_top = GetPrivateProfileIntW(L"snipz", L"pin_top", 1, path) != 0;
+    c->pin_text = GetPrivateProfileIntW(L"snipz", L"pin_text", 1, path) != 0;
     /* v26.1214.65068 always saved auto_update=0 even though the preference
      * was disabled. Only the new key represents an actual user choice. */
-    c->auto_update = SNIPWING_UPSTREAM_UPDATES && GetPrivateProfileIntW(L"snipwing", L"check_releases", 1, path) != 0;
-    c->exit_ask = GetPrivateProfileIntW(L"snipwing", L"exit_ask", 1, path) != 0;
-    c->also_save = GetPrivateProfileIntW(L"snipwing", L"also_save", 0, path) != 0;
-    c->remember_toolbar = GetPrivateProfileIntW(L"snipwing", L"remember_toolbar", 0, path) != 0;
-    c->disable_wheel = GetPrivateProfileIntW(L"snipwing", L"disable_wheel", 0, path) != 0;
-    c->remember_tool = GetPrivateProfileIntW(L"snipwing", L"remember_tool", 0, path) != 0;
-    c->block_fullscreen = GetPrivateProfileIntW(L"snipwing", L"block_fullscreen", 0, path) != 0;
+    c->auto_update = SNIPZ_UPSTREAM_UPDATES && GetPrivateProfileIntW(L"snipz", L"check_releases", 1, path) != 0;
+    c->exit_ask = GetPrivateProfileIntW(L"snipz", L"exit_ask", 1, path) != 0;
+    c->also_save = GetPrivateProfileIntW(L"snipz", L"also_save", 0, path) != 0;
+    c->remember_toolbar = GetPrivateProfileIntW(L"snipz", L"remember_toolbar", 0, path) != 0;
+    c->disable_wheel = GetPrivateProfileIntW(L"snipz", L"disable_wheel", 0, path) != 0;
+    c->remember_tool = GetPrivateProfileIntW(L"snipz", L"remember_tool", 0, path) != 0;
+    c->block_fullscreen = GetPrivateProfileIntW(L"snipz", L"block_fullscreen", 0, path) != 0;
     c->theme = ini_pick(path, L"theme", kThemes, COUNTOF(kThemes));
     c->detect = ini_pick(path, L"detect", kDetects, COUNTOF(kDetects));
     c->ocr_profile = read_ocr_profile(path);
@@ -311,7 +311,7 @@ bool config_load(Config *c)
  * section each leaves alone while holding the write lock. */
 static HANDLE config_lock(void)
 {
-    HANDLE lock = CreateMutexW(NULL, FALSE, L"Local\\snipwing.config");
+    HANDLE lock = CreateMutexW(NULL, FALSE, L"Local\\snipz.config");
     if (lock) {
         DWORD result = WaitForSingleObject(lock, 1000);
         if (result == WAIT_OBJECT_0 || result == WAIT_ABANDONED)
@@ -333,7 +333,7 @@ static bool config_write(const WCHAR *path, const Config *c, const AnnotationSet
     str_add(&s, T(INI_1));
     str_add(&s, T(INI_2));
     str_add(&s, T(INI_3));
-    str_add(&s, L"[snipwing]\r\n");
+    str_add(&s, L"[snipz]\r\n");
     for (int id = 1; id < HK_COUNT; id++) {
         WCHAR k[40];
         hotkey_format(c->mod[id], c->vk[id], k);
@@ -409,7 +409,7 @@ void annotation_settings_save(void)
         Config c;
         WCHAR language[16];
         config_load(&c);
-        GetPrivateProfileStringW(L"snipwing", L"lang", L"", language, COUNTOF(language), path);
+        GetPrivateProfileStringW(L"snipz", L"lang", L"", language, COUNTOF(language), path);
         config_write(path, &c, current, language);
     }
     config_unlock(lock);

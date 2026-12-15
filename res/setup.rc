@@ -3,23 +3,23 @@
 #include "resource.h"
 IDR_LICENSE RCDATA "LICENSE"
 
-1 RT_MANIFEST "snipwing.manifest"
-IDI_APP ICON "snipwing.ico"
+1 RT_MANIFEST "snipz.manifest"
+IDI_APP ICON "snipz.ico"
 
 /* the program itself, built first by build.bat */
-IDR_APP_EXE RCDATA "snipwing.exe"
-IDR_APP_COM RCDATA "snipwing.com"
+IDR_APP_EXE RCDATA "snipz.exe"
+IDR_APP_COM RCDATA "snipz.com"
 
 /* Places and sizes only: the texts come from src/lang_text.h and the font is replaced
  * by the one of the language in use (src/lang.c). */
 IDD_SETUP DIALOGEX 0, 0, 236, 127
 STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_APPWINDOW
-CAPTION "snipwing"
+CAPTION "snipz"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
     ICON            IDI_APP, -1, 12, 12, 20, 20
-    LTEXT           "snipwing", IDC_S_TITLE, 42, 11, 180, 14
+    LTEXT           "snipz", IDC_S_TITLE, 42, 11, 180, 14
     LTEXT           "", IDC_S_SUB, 42, 27, 186, 10
     LTEXT           "", IDC_S_PATH, 12, 46, 214, 27, SS_EDITCONTROL /* three lines: a long path goes on at the next one */
     AUTOCHECKBOX    "", IDC_S_AUTOSTART, 12, 74, 214, 12, WS_TABSTOP
@@ -31,8 +31,8 @@ END
 
 #include "build_stamp.h"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION SNIPWING_VERSION_FIXED
-PRODUCTVERSION SNIPWING_VERSION_FIXED
+FILEVERSION SNIPZ_VERSION_FIXED
+PRODUCTVERSION SNIPZ_VERSION_FIXED
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -40,12 +40,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileDescription", "snipwing setup"
-      VALUE "FileVersion", SNIPWING_VERSION_TEXT
-      VALUE "ProductName", "snipwing"
-      VALUE "ProductVersion", SNIPWING_VERSION_TEXT
-      VALUE "Comments", SNIPWING_BUILD_DETAILS
-      VALUE "OriginalFilename", "snipwing_win_setup_amd64.exe"
+      VALUE "FileDescription", "snipz setup"
+      VALUE "FileVersion", SNIPZ_VERSION_TEXT
+      VALUE "ProductName", "snipz"
+      VALUE "ProductVersion", SNIPZ_VERSION_TEXT
+      VALUE "Comments", SNIPZ_BUILD_DETAILS
+      VALUE "OriginalFilename", "snipz_win_setup_amd64.exe"
       VALUE "CompanyName", "xiaowenxiao"
       VALUE "LegalCopyright", "Copyright (c) 2026 LouieTang, sniplite contributors and xiaowenxiao (modifications)"
     END

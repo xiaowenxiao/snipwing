@@ -1,4 +1,4 @@
-# snipwing 使用指南
+# snipz 使用指南
 
 [返回首页](../README.md) · [English](README.en.md)
 
@@ -54,7 +54,7 @@
 
 在托盘菜单点「检查更新」，或打开「首选项 → 更新」。托盘开启时，自动检查在启动约 1 分钟后执行，此后每 24 小时一次。关闭自动检查仍能手动检查。
 
-安装版在点击「立即更新」后下载并核对安装包，重启前请保存贴图。便携版通过「前往下载」打开对应发布页，退出后手动替换便携版 EXE。命令行可使用 `snipwing.com update --json` 或 `snipwing.com update --install`。
+安装版在点击「立即更新」后下载并核对安装包，重启前请保存贴图。便携版通过「前往下载」打开对应发布页，退出后手动替换便携版 EXE。命令行可使用 `snipz.com update --json` 或 `snipz.com update --install`。
 
 ## 自己编译
 
@@ -64,11 +64,11 @@
 
 ## 许可证
 
-[snipwing](https://github.com/xiaowenxiao/snipwing) 由 xiaowenxiao 独立维护，基于 [sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/v1.5.2) 开发，采用 [MIT](../LICENSE) 许可。
+[snipz](https://github.com/xiaowenxiao/snipz) 由 xiaowenxiao 独立维护，基于 [sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/v1.5.2) 开发，采用 [MIT](../LICENSE) 许可。
 
 ## 第三方开源组件
 
-snipwing 本身只用到 Windows 自带的系统库。可选的文字识别模块是别人的成果，原样提供，并附带它们的许可证或许可条款的链接（在模块的 `ocr` 文件夹里，也在[模块的发布页](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)）：
+snipz 本身只用到 Windows 自带的系统库。可选的文字识别模块是别人的成果，原样提供，并附带它们的许可证或许可条款的链接（在模块的 `ocr` 文件夹里，也在[模块的发布页](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)）：
 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.26.0，Copyright (c) Microsoft Corporation，MIT 许可证
 - ONNX Runtime 需要的 [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) 运行库 14.51.36247（`msvcp140.dll`、`msvcp140_1.dll`、`vcruntime140.dll`、`vcruntime140_1.dll`），Copyright (c) Microsoft Corporation，不是开源软件，按微软的[许可条款](https://visualstudio.microsoft.com/license-terms/)再分发

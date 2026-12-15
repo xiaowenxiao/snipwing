@@ -76,7 +76,7 @@ static bool http_get(Http *h, const WCHAR *host, const WCHAR *path, const WCHAR 
 {
     memset(h, 0, sizeof *h);
     *status = 0;
-    const WCHAR *ua = L"snipwing/" SNIPWING_VERSION;
+    const WCHAR *ua = L"snipz/" SNIPZ_VERSION;
     h->s = WH.open(ua, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!h->s) /* before Windows 8.1 */
         h->s = WH.open(ua, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
@@ -142,7 +142,7 @@ static bool release_tag(const WCHAR *s)
 
 static void asset_name(const UpdateResult *r, WCHAR name[80])
 {
-    wsprintfW(name, r->portable ? L"snipwing_%s_portable_x64.exe" : L"snipwing_%s_win_setup_amd64.exe", r->tag + 1);
+    wsprintfW(name, r->portable ? L"snipz_%s_portable_x64.exe" : L"snipz_%s_win_setup_amd64.exe", r->tag + 1);
 }
 
 typedef struct {
@@ -226,7 +226,7 @@ static bool release_ready(UpdateResult *r)
 void update_check(UpdateResult *r)
 {
     memset(r, 0, sizeof *r);
-    if (!SNIPWING_UPSTREAM_UPDATES) {
+    if (!SNIPZ_UPSTREAM_UPDATES) {
         r->state = UPD_DISABLED;
         return;
     }
@@ -244,7 +244,7 @@ void update_check(UpdateResult *r)
                 if (wcsstr(loc, prefix) == loc && release_tag(loc + lstrlenW(prefix))) {
                     lstrcpyW(r->tag, loc + lstrlenW(prefix));
                     r->portable = !update_installed_copy();
-                    r->state = version_cmp(r->tag, SNIPWING_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
+                    r->state = version_cmp(r->tag, SNIPZ_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
                 } else if (!lstrcmpW(loc, L"https://" UPDATE_HOST UPDATE_REPO L"/releases")) {
                     r->state = UPD_NONE;
                 }
@@ -271,14 +271,14 @@ static bool verified_setup(const BYTE *bytes, DWORD size, const BYTE expected[32
 
 bool update_download(const UpdateResult *r, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx)
 {
-    if (!SNIPWING_UPSTREAM_UPDATES || r->state != UPD_NEWER || r->portable || !release_tag(r->tag) ||
-        version_cmp(r->tag, SNIPWING_VERSION) <= 0 || !update_installed_copy() || !wh_load())
+    if (!SNIPZ_UPSTREAM_UPDATES || r->state != UPD_NEWER || r->portable || !release_tag(r->tag) ||
+        version_cmp(r->tag, SNIPZ_VERSION) <= 0 || !update_installed_copy() || !wh_load())
         return false;
     WCHAR tmp[MAX_PATH], url[256], name[80];
     DWORD n = GetTempPathW(MAX_PATH, tmp);
     if (!n || n + 48 >= MAX_PATH || cap < MAX_PATH)
         return false;
-    wsprintfW(path, L"%ssnipwing-%lu-%lu.exe", tmp, GetCurrentProcessId(), GetTickCount());
+    wsprintfW(path, L"%ssnipz-%lu-%lu.exe", tmp, GetCurrentProcessId(), GetTickCount());
     asset_name(r, name);
     wsprintfW(url, RELEASE_PATH, r->tag, name);
     Http h;
@@ -372,7 +372,7 @@ bool update_installed_copy(void)
     WCHAR com[MAX_PATH + 16];
     if (!own_dir(com))
         return false;
-    lstrcatW(com, L"snipwing.com");
+    lstrcatW(com, L"snipz.com");
     return GetFileAttributesW(com) != INVALID_FILE_ATTRIBUTES;
 }
 

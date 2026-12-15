@@ -1,5 +1,5 @@
 @echo off
-rem Build snipwing: x86-64 assembly where speed matters (capture, composition, drawing,
+rem Build snipz: x86-64 assembly where speed matters (capture, composition, drawing,
 rem the capture overlay, images: src\*.S, GNU as through gcc) and C for the rest
 rem (src\*.c). No C runtime: src\crt.c has the few library functions the C uses.
 rem Each program carries its texts in every language (src\lang.c, src\lang_text.h).
@@ -16,21 +16,21 @@ set CF=-Isrc -Ires -include build/build_stamp.h -std=c11 -Os -Wall -Wextra -Wno-
 set LDFLAGS=-nostdlib -nostartfiles -e start -s -Wl,--gc-sections -Wl,--nxcompat -Wl,--dynamicbase ^
  -Wl,--high-entropy-va
 
-windres --input-format=rc -O coff -I res -I build res\snipwing.rc build\snipwing.res || exit /b 1
-windres --input-format=rc -O coff -I res -I build -DSNIPWING_CLI res\snipwing.rc build\cli.res || exit /b 1
+windres --input-format=rc -O coff -I res -I build res\snipz.rc build\snipz.res || exit /b 1
+windres --input-format=rc -O coff -I res -I build -DSNIPZ_CLI res\snipz.rc build\cli.res || exit /b 1
 
-gcc %CF% -Wl,--subsystem,windows -o build\snipwing.exe src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
+gcc %CF% -Wl,--subsystem,windows -o build\snipz.exe src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
  src\ov_paint.S src\ov_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\arrow.c src\toolbar.c src\spotlight.c src\privacy.c src\pin.c src\image.S ^
  src\config.c src\settings.c src\update.c src\sha256.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
- src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c build\snipwing.res ^
+ src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c build\snipz.res ^
  %LDFLAGS% -lkernel32 -luser32 -lgdi32 -ldwmapi -limm32 -luuid -lgcc || exit /b 1
-gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\snipwing.com src\start.S src\cli.c src\update.c src\sha256.c src\util.c ^
+gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\snipz.com src\start.S src\cli.c src\update.c src\sha256.c src\util.c ^
  src\ipc.c src\lang.c src\crt.c build\cli.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lgcc || exit /b 1
 
 rem The installer carries both files above as resources, so it is built last.
 windres --input-format=rc -O coff -I res -I build res\setup.rc build\setup.res || exit /b 1
-gcc %CF% -DSETUP -Wl,--subsystem,windows -o build\snipwing_win_setup_amd64.exe src\start.S src\setup.c ^
+gcc %CF% -DSETUP -Wl,--subsystem,windows -o build\snipz_win_setup_amd64.exe src\start.S src\setup.c ^
  src\util.c src\lang.c src\crt.c build\setup.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lole32 -lshell32 -ladvapi32 -luuid -lgcc ^
  || exit /b 1
 
-for %%f in (build\snipwing.exe build\snipwing.com build\snipwing_win_setup_amd64.exe) do echo %%~nxf  %%~zf bytes
+for %%f in (build\snipz.exe build\snipz.com build\snipz_win_setup_amd64.exe) do echo %%~nxf  %%~zf bytes

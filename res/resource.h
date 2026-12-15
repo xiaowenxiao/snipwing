@@ -1,4 +1,4 @@
-/* Resource ids shared by snipwing.rc and the C sources. */
+/* Resource ids shared by snipz.rc and the C sources. */
 #pragma once
 
 #define IDI_APP 1

@@ -5,7 +5,7 @@ New-Item -ItemType Directory -Force build\qa | Out-Null
 $env:TEMP = (Resolve-Path build\qa).Path
 $env:TMP = $env:TEMP
 $env:Path = "$PWD\build\toolchain\bin;$env:Path"
-if (!(Test-Path build\snipwing.res)) { throw 'Build with build.bat first' }
+if (!(Test-Path build\snipz.res)) { throw 'Build with build.bat first' }
 gcc -O2 -Isrc -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-unused-parameter -Wno-sign-compare -ffunction-sections -fdata-sections '-Wl,--gc-sections' qa/update-test.c src/sha256.c src/util.c src/ipc.c src/lang.c -o build/qa/update-test.exe -luser32 -lgdi32
 if ($LASTEXITCODE) { throw 'Update test compile failed' }
 & .\build\qa\update-test.exe

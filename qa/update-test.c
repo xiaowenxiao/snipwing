@@ -1,6 +1,6 @@
 /* Offline by default. --live checks the published release from an older
  * test version and verifies its download without executing an installer. */
-#define SNIPWING_VERSION L"25.0101.00001"
+#define SNIPZ_VERSION L"25.0101.00001"
 #include "../src/update.c"
 #include <stdio.h>
 
@@ -16,9 +16,9 @@ int main(int argc, char **argv)
     CHECK(version_cmp(L"v27.0101.00001", L"26.1231.86399") > 0);
     CHECK(version_cmp(r.tag, L"26.1214.65068") == 0 && version_cmp(r.tag, L"26.1214.65069") < 0);
     asset_name(&r, name);
-    CHECK(!lstrcmpW(name, L"snipwing_26.1214.65068_win_setup_amd64.exe"));
+    CHECK(!lstrcmpW(name, L"snipz_26.1214.65068_win_setup_amd64.exe"));
     Manifest m = {0};
-    const char line[] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  snipwing_26.1214.65068_win_setup_amd64.exe\r\n";
+    const char line[] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  snipz_26.1214.65068_win_setup_amd64.exe\r\n";
     CHECK(collect_manifest(line, sizeof line - 1, &m) && lookup_digest(&m, name, r.digest));
     CHECK(r.digest[0] == 1 && r.digest[31] == 239);
     m.bytes[0] = 'z';
@@ -28,7 +28,7 @@ int main(int argc, char **argv)
     CHECK(!collect_manifest(line, 4097, &m));
     r.portable = true;
     asset_name(&r, name);
-    CHECK(!lstrcmpW(name, L"snipwing_26.1214.65068_portable_x64.exe") && !lookup_digest(&m, name, r.digest));
+    CHECK(!lstrcmpW(name, L"snipz_26.1214.65068_portable_x64.exe") && !lookup_digest(&m, name, r.digest));
     static BYTE fake[32768] = {'M','Z'};
     sha256(fake, sizeof fake, r.digest);
     CHECK(verified_setup(fake, sizeof fake, r.digest));

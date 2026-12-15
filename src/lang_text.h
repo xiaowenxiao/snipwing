@@ -2,7 +2,7 @@
  *   X(name, 简体中文, 繁體中文, English, 日本語, 한국어, Français, Deutsch, Español)
  * Included several times with different X (lang.h: the numbers S_<name>; lang.c: the
  * texts; lang.inc: the numbers for the assembly). Each program has its own rows:
- * snipwing.com (CONSOLE), the installer (SETUP), snipwing.exe (neither).
+ * snipz.com (CONSOLE), the installer (SETUP), snipz.exe (neither).
  * A row's texts take the same % arguments in the same order. */
 
 #if defined(CONSOLE)
@@ -10,16 +10,16 @@
 X(HELP,
   "：又快又轻的截图工具\n"
   "\n"
-  "  snipwing                     启动（已启动就看状态）\n"
-  "  snipwing capture             开始截图，和按 F1 一样\n"
-  "  snipwing capture --full --out a.png        整个屏幕存成文件\n"
-  "  snipwing capture --rect 0,0,800,600        截这块区域到剪贴板\n"
-  "  snipwing pin [图片]          贴到屏幕，不给图片就贴剪贴板\n"
-  "  snipwing ocr                 框选一块区域识别文字，加 --copy 直接复制\n"
-  "  snipwing settings            打开首选项\n"
-  "  snipwing update              检查更新，加 --install 直接装上新版本\n"
-  "  snipwing status              看状态\n"
-  "  snipwing quit                退出\n"
+  "  snipz                     启动（已启动就看状态）\n"
+  "  snipz capture             开始截图，和按 F1 一样\n"
+  "  snipz capture --full --out a.png        整个屏幕存成文件\n"
+  "  snipz capture --rect 0,0,800,600        截这块区域到剪贴板\n"
+  "  snipz pin [图片]          贴到屏幕，不给图片就贴剪贴板\n"
+  "  snipz ocr                 框选一块区域识别文字，加 --copy 直接复制\n"
+  "  snipz settings            打开首选项\n"
+  "  snipz update              检查更新，加 --install 直接装上新版本\n"
+  "  snipz status              看状态\n"
+  "  snipz quit                退出\n"
   "\n"
   "小提示：\n"
   "  capture 还能加 --clip（复制）、--pin（贴图），可以一起用\n"
@@ -31,16 +31,16 @@ X(HELP,
 
   "：又快又輕的截圖工具\n"
   "\n"
-  "  snipwing                     啟動（已啟動就看狀態）\n"
-  "  snipwing capture             開始截圖，和按 F1 一樣\n"
-  "  snipwing capture --full --out a.png        整個螢幕存成檔案\n"
-  "  snipwing capture --rect 0,0,800,600        截這塊區域到剪貼簿\n"
-  "  snipwing pin [圖片]          貼到螢幕，不給圖片就貼剪貼簿\n"
-  "  snipwing ocr                 框選一塊區域辨識文字，加 --copy 直接複製\n"
-  "  snipwing settings            開啟偏好設定\n"
-  "  snipwing update              檢查更新，加 --install 直接裝上新版本\n"
-  "  snipwing status              看狀態\n"
-  "  snipwing quit                結束\n"
+  "  snipz                     啟動（已啟動就看狀態）\n"
+  "  snipz capture             開始截圖，和按 F1 一樣\n"
+  "  snipz capture --full --out a.png        整個螢幕存成檔案\n"
+  "  snipz capture --rect 0,0,800,600        截這塊區域到剪貼簿\n"
+  "  snipz pin [圖片]          貼到螢幕，不給圖片就貼剪貼簿\n"
+  "  snipz ocr                 框選一塊區域辨識文字，加 --copy 直接複製\n"
+  "  snipz settings            開啟偏好設定\n"
+  "  snipz update              檢查更新，加 --install 直接裝上新版本\n"
+  "  snipz status              看狀態\n"
+  "  snipz quit                結束\n"
   "\n"
   "小提示：\n"
   "  capture 還能加 --clip（複製）、--pin（貼圖），可以一起用\n"
@@ -52,16 +52,16 @@ X(HELP,
 
   ": fast, light screenshots\n"
   "\n"
-  "  snipwing                     start (shows the status if already running)\n"
-  "  snipwing capture             start a capture, like pressing F1\n"
-  "  snipwing capture --full --out a.png        save the whole screen to a file\n"
-  "  snipwing capture --rect 0,0,800,600        copy that area to the clipboard\n"
-  "  snipwing pin [image]         pin an image, or the clipboard without one\n"
-  "  snipwing ocr                 select an area and read its text; --copy copies it at once\n"
-  "  snipwing settings            open Settings\n"
-  "  snipwing update              check for updates; --install installs the new version\n"
-  "  snipwing status              show the status\n"
-  "  snipwing quit                quit\n"
+  "  snipz                     start (shows the status if already running)\n"
+  "  snipz capture             start a capture, like pressing F1\n"
+  "  snipz capture --full --out a.png        save the whole screen to a file\n"
+  "  snipz capture --rect 0,0,800,600        copy that area to the clipboard\n"
+  "  snipz pin [image]         pin an image, or the clipboard without one\n"
+  "  snipz ocr                 select an area and read its text; --copy copies it at once\n"
+  "  snipz settings            open Settings\n"
+  "  snipz update              check for updates; --install installs the new version\n"
+  "  snipz status              show the status\n"
+  "  snipz quit                quit\n"
   "\n"
   "Tips:\n"
   "  capture also takes --clip (copy) and --pin (pin), together if you like\n"
@@ -73,16 +73,16 @@ X(HELP,
 
   "：軽くて速いスクリーンショットツール\n"
   "\n"
-  "  snipwing                     起動（起動済みなら状態を表示）\n"
-  "  snipwing capture             キャプチャ開始（F1 と同じ）\n"
-  "  snipwing capture --full --out a.png        画面全体をファイルに保存\n"
-  "  snipwing capture --rect 0,0,800,600        この範囲をクリップボードにコピー\n"
-  "  snipwing pin [画像]          画像をピン留め（省略時はクリップボード）\n"
-  "  snipwing ocr                 範囲を選んで文字を読み取る。--copy でそのままコピー\n"
-  "  snipwing settings            設定を開く\n"
-  "  snipwing update              更新を確認（--install で新バージョンをインストール）\n"
-  "  snipwing status              状態を表示\n"
-  "  snipwing quit                終了\n"
+  "  snipz                     起動（起動済みなら状態を表示）\n"
+  "  snipz capture             キャプチャ開始（F1 と同じ）\n"
+  "  snipz capture --full --out a.png        画面全体をファイルに保存\n"
+  "  snipz capture --rect 0,0,800,600        この範囲をクリップボードにコピー\n"
+  "  snipz pin [画像]          画像をピン留め（省略時はクリップボード）\n"
+  "  snipz ocr                 範囲を選んで文字を読み取る。--copy でそのままコピー\n"
+  "  snipz settings            設定を開く\n"
+  "  snipz update              更新を確認（--install で新バージョンをインストール）\n"
+  "  snipz status              状態を表示\n"
+  "  snipz quit                終了\n"
   "\n"
   "ヒント：\n"
   "  capture には --clip（コピー）と --pin（ピン留め）も付けられます（併用可）\n"
@@ -94,16 +94,16 @@ X(HELP,
 
   ": 가볍고 빠른 화면 캡처 도구\n"
   "\n"
-  "  snipwing                     시작 (실행 중이면 상태 표시)\n"
-  "  snipwing capture             캡처 시작 (F1과 같음)\n"
-  "  snipwing capture --full --out a.png        전체 화면을 파일로 저장\n"
-  "  snipwing capture --rect 0,0,800,600        이 영역을 클립보드에 복사\n"
-  "  snipwing pin [이미지]        화면에 고정 (이미지가 없으면 클립보드)\n"
-  "  snipwing ocr                 영역을 선택해 텍스트 인식, --copy 는 바로 복사\n"
-  "  snipwing settings            설정 열기\n"
-  "  snipwing update              업데이트 확인 (--install로 새 버전 설치)\n"
-  "  snipwing status              상태 표시\n"
-  "  snipwing quit                종료\n"
+  "  snipz                     시작 (실행 중이면 상태 표시)\n"
+  "  snipz capture             캡처 시작 (F1과 같음)\n"
+  "  snipz capture --full --out a.png        전체 화면을 파일로 저장\n"
+  "  snipz capture --rect 0,0,800,600        이 영역을 클립보드에 복사\n"
+  "  snipz pin [이미지]        화면에 고정 (이미지가 없으면 클립보드)\n"
+  "  snipz ocr                 영역을 선택해 텍스트 인식, --copy 는 바로 복사\n"
+  "  snipz settings            설정 열기\n"
+  "  snipz update              업데이트 확인 (--install로 새 버전 설치)\n"
+  "  snipz status              상태 표시\n"
+  "  snipz quit                종료\n"
   "\n"
   "팁:\n"
   "  capture에 --clip(복사), --pin(고정)을 함께 쓸 수 있습니다\n"
@@ -115,16 +115,16 @@ X(HELP,
 
   " : des captures d'écran rapides et légères\n"
   "\n"
-  "  snipwing                     démarrer (ou afficher l'état si déjà lancé)\n"
-  "  snipwing capture             lancer une capture, comme avec F1\n"
-  "  snipwing capture --full --out a.png        enregistrer tout l'écran dans un fichier\n"
-  "  snipwing capture --rect 0,0,800,600        copier cette zone dans le presse-papiers\n"
-  "  snipwing pin [image]         épingler une image, sinon le presse-papiers\n"
-  "  snipwing ocr                 sélectionner une zone et lire son texte ; --copy le copie aussitôt\n"
-  "  snipwing settings            ouvrir les préférences\n"
-  "  snipwing update              chercher une mise à jour ; --install l'installe\n"
-  "  snipwing status              afficher l'état\n"
-  "  snipwing quit                quitter\n"
+  "  snipz                     démarrer (ou afficher l'état si déjà lancé)\n"
+  "  snipz capture             lancer une capture, comme avec F1\n"
+  "  snipz capture --full --out a.png        enregistrer tout l'écran dans un fichier\n"
+  "  snipz capture --rect 0,0,800,600        copier cette zone dans le presse-papiers\n"
+  "  snipz pin [image]         épingler une image, sinon le presse-papiers\n"
+  "  snipz ocr                 sélectionner une zone et lire son texte ; --copy le copie aussitôt\n"
+  "  snipz settings            ouvrir les préférences\n"
+  "  snipz update              chercher une mise à jour ; --install l'installe\n"
+  "  snipz status              afficher l'état\n"
+  "  snipz quit                quitter\n"
   "\n"
   "Astuces :\n"
   "  capture accepte aussi --clip (copier) et --pin (épingler), ensemble si besoin\n"
@@ -136,16 +136,16 @@ X(HELP,
 
   ": schnelles, schlankes Screenshot-Tool\n"
   "\n"
-  "  snipwing                     starten (zeigt den Status, wenn es schon läuft)\n"
-  "  snipwing capture             Aufnahme starten, wie mit F1\n"
-  "  snipwing capture --full --out a.png        ganzen Bildschirm in eine Datei speichern\n"
-  "  snipwing capture --rect 0,0,800,600        diesen Bereich in die Zwischenablage kopieren\n"
-  "  snipwing pin [Bild]          Bild anheften, ohne Bild die Zwischenablage\n"
-  "  snipwing ocr                 Bereich wählen und Text erkennen; --copy kopiert ihn sofort\n"
-  "  snipwing settings            Einstellungen öffnen\n"
-  "  snipwing update              nach Updates suchen; --install installiert die neue Version\n"
-  "  snipwing status              Status anzeigen\n"
-  "  snipwing quit                beenden\n"
+  "  snipz                     starten (zeigt den Status, wenn es schon läuft)\n"
+  "  snipz capture             Aufnahme starten, wie mit F1\n"
+  "  snipz capture --full --out a.png        ganzen Bildschirm in eine Datei speichern\n"
+  "  snipz capture --rect 0,0,800,600        diesen Bereich in die Zwischenablage kopieren\n"
+  "  snipz pin [Bild]          Bild anheften, ohne Bild die Zwischenablage\n"
+  "  snipz ocr                 Bereich wählen und Text erkennen; --copy kopiert ihn sofort\n"
+  "  snipz settings            Einstellungen öffnen\n"
+  "  snipz update              nach Updates suchen; --install installiert die neue Version\n"
+  "  snipz status              Status anzeigen\n"
+  "  snipz quit                beenden\n"
   "\n"
   "Tipps:\n"
   "  capture kennt auch --clip (kopieren) und --pin (anheften), auch zusammen\n"
@@ -157,16 +157,16 @@ X(HELP,
 
   ": capturas de pantalla rápidas y ligeras\n"
   "\n"
-  "  snipwing                     iniciar (o ver el estado si ya está en ejecución)\n"
-  "  snipwing capture             iniciar una captura, como con F1\n"
-  "  snipwing capture --full --out a.png        guardar toda la pantalla en un archivo\n"
-  "  snipwing capture --rect 0,0,800,600        copiar esa zona al portapapeles\n"
-  "  snipwing pin [imagen]        fijar una imagen o, sin ella, el portapapeles\n"
-  "  snipwing ocr                 seleccionar una zona y leer su texto; --copy lo copia al momento\n"
-  "  snipwing settings            abrir los ajustes\n"
-  "  snipwing update              buscar actualizaciones; --install instala la nueva versión\n"
-  "  snipwing status              ver el estado\n"
-  "  snipwing quit                salir\n"
+  "  snipz                     iniciar (o ver el estado si ya está en ejecución)\n"
+  "  snipz capture             iniciar una captura, como con F1\n"
+  "  snipz capture --full --out a.png        guardar toda la pantalla en un archivo\n"
+  "  snipz capture --rect 0,0,800,600        copiar esa zona al portapapeles\n"
+  "  snipz pin [imagen]        fijar una imagen o, sin ella, el portapapeles\n"
+  "  snipz ocr                 seleccionar una zona y leer su texto; --copy lo copia al momento\n"
+  "  snipz settings            abrir los ajustes\n"
+  "  snipz update              buscar actualizaciones; --install instala la nueva versión\n"
+  "  snipz status              ver el estado\n"
+  "  snipz quit                salir\n"
   "\n"
   "Consejos:\n"
   "  capture también admite --clip (copiar) y --pin (fijar), juntos si quieres\n"
@@ -177,29 +177,29 @@ X(HELP,
   "Códigos de salida: 0 correcto, 1 error, 2 argumentos incorrectos, 3 no iniciado, 4 nada que fijar, 5 atajo en uso\n")
 
 X(NO_EXE,
-  "找不到 snipwing.exe，它必须和 snipwing.com 放在同一个文件夹里\n",
-  "找不到 snipwing.exe，它必須和 snipwing.com 放在同一個資料夾裡\n",
-  "snipwing.exe not found. It must be in the same folder as snipwing.com\n",
-  "snipwing.exe が見つかりません。snipwing.com と同じフォルダーに置いてください\n",
-  "snipwing.exe를 찾을 수 없습니다. snipwing.com과 같은 폴더에 있어야 합니다\n",
-  "snipwing.exe introuvable. Il doit être dans le même dossier que snipwing.com\n",
-  "snipwing.exe nicht gefunden. Es muss im selben Ordner wie snipwing.com liegen\n",
-  "No se encuentra snipwing.exe. Debe estar en la misma carpeta que snipwing.com\n")
+  "找不到 snipz.exe，它必须和 snipz.com 放在同一个文件夹里\n",
+  "找不到 snipz.exe，它必須和 snipz.com 放在同一個資料夾裡\n",
+  "snipz.exe not found. It must be in the same folder as snipz.com\n",
+  "snipz.exe が見つかりません。snipz.com と同じフォルダーに置いてください\n",
+  "snipz.exe를 찾을 수 없습니다. snipz.com과 같은 폴더에 있어야 합니다\n",
+  "snipz.exe introuvable. Il doit être dans le même dossier que snipz.com\n",
+  "snipz.exe nicht gefunden. Es muss im selben Ordner wie snipz.com liegen\n",
+  "No se encuentra snipz.exe. Debe estar en la misma carpeta que snipz.com\n")
 X(CANNOT_START,
-  "无法启动 snipwing.exe\n", "無法啟動 snipwing.exe\n", "Cannot start snipwing.exe\n",
-  "snipwing.exe を起動できません\n", "snipwing.exe를 시작할 수 없습니다\n",
-  "Impossible de lancer snipwing.exe\n", "snipwing.exe lässt sich nicht starten\n",
-  "No se puede iniciar snipwing.exe\n")
+  "无法启动 snipz.exe\n", "無法啟動 snipz.exe\n", "Cannot start snipz.exe\n",
+  "snipz.exe を起動できません\n", "snipz.exe를 시작할 수 없습니다\n",
+  "Impossible de lancer snipz.exe\n", "snipz.exe lässt sich nicht starten\n",
+  "No se puede iniciar snipz.exe\n")
 X(START_FAILED,
-  "snipwing.exe 没有正常启动\n", "snipwing.exe 沒有正常啟動\n", "snipwing.exe did not start properly\n",
-  "snipwing.exe が正常に起動しませんでした\n", "snipwing.exe가 제대로 시작되지 않았습니다\n",
-  "snipwing.exe n'a pas démarré correctement\n", "snipwing.exe ist nicht richtig gestartet\n",
-  "snipwing.exe no se inició correctamente\n")
+  "snipz.exe 没有正常启动\n", "snipz.exe 沒有正常啟動\n", "snipz.exe did not start properly\n",
+  "snipz.exe が正常に起動しませんでした\n", "snipz.exe가 제대로 시작되지 않았습니다\n",
+  "snipz.exe n'a pas démarré correctement\n", "snipz.exe ist nicht richtig gestartet\n",
+  "snipz.exe no se inició correctamente\n")
 X(UPD_USAGE,
-  "用法：snipwing update [--install] [--json]\n", "用法：snipwing update [--install] [--json]\n",
-  "Usage: snipwing update [--install] [--json]\n", "使い方：snipwing update [--install] [--json]\n",
-  "사용법: snipwing update [--install] [--json]\n", "Usage : snipwing update [--install] [--json]\n",
-  "Aufruf: snipwing update [--install] [--json]\n", "Uso: snipwing update [--install] [--json]\n")
+  "用法：snipz update [--install] [--json]\n", "用法：snipz update [--install] [--json]\n",
+  "Usage: snipz update [--install] [--json]\n", "使い方：snipz update [--install] [--json]\n",
+  "사용법: snipz update [--install] [--json]\n", "Usage : snipz update [--install] [--json]\n",
+  "Aufruf: snipz update [--install] [--json]\n", "Uso: snipz update [--install] [--json]\n")
 X(DOWNLOADING,
   "正在下载新版本...\n", "正在下載新版本...\n", "Downloading the new version...\n",
   "新バージョンをダウンロード中...\n", "새 버전 다운로드 중...\n",
@@ -219,14 +219,14 @@ X(UPD_FAILED,
   "Échec de la mise à jour. Réessayez plus tard\n", "Update fehlgeschlagen. Später erneut versuchen\n",
   "Error al actualizar. Inténtalo más tarde\n")
 X(NEWER,
-  "有新版本 %s（现在是 %s），运行 snipwing update --install 安装\n",
-  "有新版本 %s（現在是 %s），執行 snipwing update --install 安裝\n",
-  "New version %s (this is %s). Run snipwing update --install to install it\n",
-  "新バージョン %s があります（現在は %s）。snipwing update --install でインストールできます\n",
-  "새 버전 %s (현재 %s). snipwing update --install로 설치하세요\n",
-  "Nouvelle version %s (actuelle : %s). Lancez snipwing update --install pour l'installer\n",
-  "Neue Version %s (installiert: %s). Mit snipwing update --install installieren\n",
-  "Nueva versión %s (actual: %s). Ejecuta snipwing update --install para instalarla\n")
+  "有新版本 %s（现在是 %s），运行 snipz update --install 安装\n",
+  "有新版本 %s（現在是 %s），執行 snipz update --install 安裝\n",
+  "New version %s (this is %s). Run snipz update --install to install it\n",
+  "新バージョン %s があります（現在は %s）。snipz update --install でインストールできます\n",
+  "새 버전 %s (현재 %s). snipz update --install로 설치하세요\n",
+  "Nouvelle version %s (actuelle : %s). Lancez snipz update --install pour l'installer\n",
+  "Neue Version %s (installiert: %s). Mit snipz update --install installieren\n",
+  "Nueva versión %s (actual: %s). Ejecuta snipz update --install para instalarla\n")
 X(NO_RELEASE,
   "还没有发布的版本\n", "還沒有發布的版本\n", "No release yet\n", "まだリリースがありません\n",
   "아직 공개된 버전이 없습니다\n", "Aucune version publiée\n", "Noch keine Version veröffentlicht\n",
@@ -236,24 +236,24 @@ X(LATEST,
   "최신 버전입니다 (%s)\n", "%s est la dernière version\n", "%s ist die neueste Version\n",
   "%s es la última versión\n")
 X(NOT_RUNNING,
-  "snipwing 没有在运行\n", "snipwing 沒有在執行\n", "snipwing is not running\n",
-  "snipwing は起動していません\n", "snipwing가 실행 중이 아닙니다\n", "snipwing n'est pas lancé\n",
-  "snipwing läuft nicht\n", "snipwing no está en ejecución\n")
+  "snipz 没有在运行\n", "snipz 沒有在執行\n", "snipz is not running\n",
+  "snipz は起動していません\n", "snipz가 실행 중이 아닙니다\n", "snipz n'est pas lancé\n",
+  "snipz läuft nicht\n", "snipz no está en ejecución\n")
 X(NO_CONNECT,
-  "无法连接 snipwing 后台进程\n", "無法連線到 snipwing 背景處理程序\n",
-  "Cannot reach the snipwing background process\n", "snipwing のバックグラウンドプロセスに接続できません\n",
-  "snipwing 백그라운드 프로세스에 연결할 수 없습니다\n",
-  "Impossible de joindre le processus d'arrière-plan de snipwing\n",
-  "Der Hintergrundprozess von snipwing ist nicht erreichbar\n",
-  "No se puede conectar con el proceso en segundo plano de snipwing\n")
+  "无法连接 snipz 后台进程\n", "無法連線到 snipz 背景處理程序\n",
+  "Cannot reach the snipz background process\n", "snipz のバックグラウンドプロセスに接続できません\n",
+  "snipz 백그라운드 프로세스에 연결할 수 없습니다\n",
+  "Impossible de joindre le processus d'arrière-plan de snipz\n",
+  "Der Hintergrundprozess von snipz ist nicht erreichbar\n",
+  "No se puede conectar con el proceso en segundo plano de snipz\n")
 
 #elif defined(SETUP)
 
 X(FONT, "Microsoft YaHei UI", "Microsoft JhengHei UI", "Segoe UI", "Yu Gothic UI", "Malgun Gothic", "Segoe UI",
   "Segoe UI", "Segoe UI")
 X(S_CAPTION,
-  "安装 snipwing", "安裝 snipwing", "Install snipwing", "snipwing のインストール", "snipwing 설치",
-  "Installer snipwing", "snipwing installieren", "Instalar snipwing")
+  "安装 snipz", "安裝 snipz", "Install snipz", "snipz のインストール", "snipz 설치",
+  "Installer snipz", "snipz installieren", "Instalar snipz")
 X(S_SUB,
   "极度轻量的快速截图贴图工具", "極度輕量的快速截圖貼圖工具", "A tiny, fast screenshot and pin tool",
   "超軽量で高速なスクリーンショット＆ピン留めツール", "아주 가볍고 빠른 화면 캡처, 고정 도구",
@@ -276,10 +276,10 @@ X(S_OCR,
 X(S_INSTALL, "安装", "安裝", "Install", "インストール", "설치", "Installer", "Installieren", "Instalar")
 X(S_CANCEL, "取消", "取消", "Cancel", "キャンセル", "취소", "Annuler", "Abbrechen", "Cancelar")
 X(S_DONE_OWN,
-  "装好了，snipwing 已在后台运行。", "裝好了，snipwing 已在背景執行。",
-  "Done. snipwing is running in the background.", "完了しました。snipwing はバックグラウンドで実行中です。",
-  "설치 완료. snipwing가 백그라운드에서 실행 중입니다.", "C'est prêt. snipwing tourne en arrière-plan.",
-  "Fertig. snipwing läuft im Hintergrund.", "Listo. snipwing se ejecuta en segundo plano.")
+  "装好了，snipz 已在后台运行。", "裝好了，snipz 已在背景執行。",
+  "Done. snipz is running in the background.", "完了しました。snipz はバックグラウンドで実行中です。",
+  "설치 완료. snipz가 백그라운드에서 실행 중입니다.", "C'est prêt. snipz tourne en arrière-plan.",
+  "Fertig. snipz läuft im Hintergrund.", "Listo. snipz se ejecuta en segundo plano.")
 X(S_DONE,
   "装好了，按 F1 截图，按 F3 贴图。", "裝好了，按 F1 截圖，按 F3 貼圖。",
   "Done. Press F1 to capture, F3 to pin.", "完了しました。F1 でキャプチャ、F3 でピン留めできます。",
@@ -296,8 +296,8 @@ X(S_FAILED,
   "Error al instalar: no se pueden escribir los archivos del programa.")
 /* also the name of the Start menu shortcut (install.h) */
 X(UNINST_TITLE,
-  "卸载 snipwing", "解除安裝 snipwing", "Uninstall snipwing", "snipwing のアンインストール", "snipwing 제거",
-  "Désinstaller snipwing", "snipwing deinstallieren", "Desinstalar snipwing")
+  "卸载 snipz", "解除安裝 snipz", "Uninstall snipz", "snipz のアンインストール", "snipz 제거",
+  "Désinstaller snipz", "snipz deinstallieren", "Desinstalar snipz")
 
 #else
 
@@ -310,10 +310,10 @@ X(ERR_MISSING_VALUE,
   "%s 后面缺少参数值\n", "%s 後面缺少參數值\n", "%s needs a value\n", "%s に値がありません\n",
   "%s 뒤에 값이 없습니다\n", "%s : valeur manquante\n", "%s braucht einen Wert\n", "%s necesita un valor\n")
 X(ERR_UNKNOWN_ARG,
-  "不认识的参数：%s（用 snipwing help 查看用法）\n", "未知的參數：%s（用 snipwing help 查看用法）\n",
-  "Unknown option: %s (see snipwing help)\n", "不明なオプション：%s（使い方は snipwing help）\n",
-  "알 수 없는 옵션: %s (snipwing help 참고)\n", "Option inconnue : %s (voir snipwing help)\n",
-  "Unbekannte Option: %s (siehe snipwing help)\n", "Opción desconocida: %s (ver snipwing help)\n")
+  "不认识的参数：%s（用 snipz help 查看用法）\n", "未知的參數：%s（用 snipz help 查看用法）\n",
+  "Unknown option: %s (see snipz help)\n", "不明なオプション：%s（使い方は snipz help）\n",
+  "알 수 없는 옵션: %s (snipz help 참고)\n", "Option inconnue : %s (voir snipz help)\n",
+  "Unbekannte Option: %s (siehe snipz help)\n", "Opción desconocida: %s (ver snipz help)\n")
 X(ERR_BAD_HOTKEY,
   "无法识别的热键：%s（例：F1、Ctrl+Alt+A、Shift+F3、none）\n",
   "無法辨識的快速鍵：%s（例：F1、Ctrl+Alt+A、Shift+F3、none）\n",
@@ -344,9 +344,9 @@ X(ST_HK_OCR, "识别文字热键", "辨識文字快速鍵", "Read text key", "�
 X(ST_HK_OCRCOPY, "复制文字热键", "複製文字快速鍵", "Copy text key", "文字コピーキー", "복사 단축키", "Touche copie", "Kopiertaste",
   "Atajo copiar")
 X(ST_RUNNING,
-  "snipwing %s 正在后台运行（PID %lu）\n", "snipwing %s 正在背景執行（PID %lu）\n",
-  "snipwing %s is running (PID %lu)\n", "snipwing %s 実行中（PID %lu）\n", "snipwing %s 실행 중 (PID %lu)\n",
-  "snipwing %s est lancé (PID %lu)\n", "snipwing %s läuft (PID %lu)\n", "snipwing %s en ejecución (PID %lu)\n")
+  "snipz %s 正在后台运行（PID %lu）\n", "snipz %s 正在背景執行（PID %lu）\n",
+  "snipz %s is running (PID %lu)\n", "snipz %s 実行中（PID %lu）\n", "snipz %s 실행 중 (PID %lu)\n",
+  "snipz %s est lancé (PID %lu)\n", "snipz %s läuft (PID %lu)\n", "snipz %s en ejecución (PID %lu)\n")
 X(UNSET, "未设置", "未設定", "None", "未設定", "없음", "Aucun", "Nicht belegt", "Sin asignar")
 X(ST_HK_FAILED,
   "（注册失败：可能已被其他程序占用）", "（註冊失敗：可能已被其他程式佔用）",
@@ -382,8 +382,8 @@ X(TRAY_PIN,
   "\n贴图 %s", "\n貼圖 %s", "\nPin %s", "\nピン留め %s", "\n고정 %s", "\nÉpingler %s", "\nAnheften %s",
   "\nFijar %s")
 X(UPD_BALLOON_TITLE,
-  "snipwing 有新版本", "snipwing 有新版本", "snipwing update", "snipwing の新バージョン", "snipwing 새 버전",
-  "Mise à jour de snipwing", "snipwing-Update", "Actualización de snipwing")
+  "snipz 有新版本", "snipz 有新版本", "snipz update", "snipz の新バージョン", "snipz 새 버전",
+  "Mise à jour de snipz", "snipz-Update", "Actualización de snipz")
 X(UPD_BALLOON_TEXT,
   "%s 已发布，点这里更新。", "%s 已發布，點這裡更新。", "%s is out. Click to update.",
   "%s が公開されました。クリックで更新できます。", "%s 출시. 클릭하여 업데이트하세요.",
@@ -468,17 +468,17 @@ X(PIN_DONE,
   "已贴图 %d×%d\n", "已貼圖 %d×%d\n", "Pinned %d×%d\n", "%d×%d をピン留めしました\n", "%d×%d 고정됨\n",
   "Épinglé %d×%d\n", "%d×%d angeheftet\n", "Fijado %d×%d\n")
 X(QUIT_DONE,
-  "snipwing 已退出\n", "snipwing 已結束\n", "snipwing has quit\n", "snipwing を終了しました\n",
-  "snipwing 종료됨\n", "snipwing est fermé\n", "snipwing beendet\n", "snipwing se ha cerrado\n")
+  "snipz 已退出\n", "snipz 已結束\n", "snipz has quit\n", "snipz を終了しました\n",
+  "snipz 종료됨\n", "snipz est fermé\n", "snipz beendet\n", "snipz se ha cerrado\n")
 X(ERR_SETTINGS,
   "无法打开首选项\n", "無法開啟偏好設定\n", "Cannot open Settings\n", "設定を開けません\n",
   "설정을 열 수 없습니다\n", "Impossible d'ouvrir les préférences\n", "Einstellungen lassen sich nicht öffnen\n",
   "No se pueden abrir los ajustes\n")
 X(ERR_UNKNOWN_CMD,
-  "不认识的命令：%s（用 snipwing help 查看用法）\n", "未知的指令：%s（用 snipwing help 查看用法）\n",
-  "Unknown command: %s (see snipwing help)\n", "不明なコマンド：%s（使い方は snipwing help）\n",
-  "알 수 없는 명령: %s (snipwing help 참고)\n", "Commande inconnue : %s (voir snipwing help)\n",
-  "Unbekannter Befehl: %s (siehe snipwing help)\n", "Comando desconocido: %s (ver snipwing help)\n")
+  "不认识的命令：%s（用 snipz help 查看用法）\n", "未知的指令：%s（用 snipz help 查看用法）\n",
+  "Unknown command: %s (see snipz help)\n", "不明なコマンド：%s（使い方は snipz help）\n",
+  "알 수 없는 명령: %s (snipz help 참고)\n", "Commande inconnue : %s (voir snipz help)\n",
+  "Unbekannter Befehl: %s (siehe snipz help)\n", "Comando desconocido: %s (ver snipz help)\n")
 
 /* ---- tray menu ---- */
 X(M_CAPTURE, "截屏", "截圖", "Capture", "キャプチャ", "캡처", "Capturer", "Aufnehmen", "Capturar")
@@ -499,8 +499,8 @@ X(M_UPDATE,
   "检查更新", "檢查更新", "Check for updates", "更新を確認", "업데이트 확인", "Rechercher des mises à jour",
   "Nach Updates suchen", "Buscar actualizaciones")
 X(M_ABOUT,
-  "关于 snipwing", "關於 snipwing", "About snipwing", "snipwing について", "snipwing 정보",
-  "À propos de snipwing", "Über snipwing", "Acerca de snipwing")
+  "关于 snipz", "關於 snipz", "About snipz", "snipz について", "snipz 정보",
+  "À propos de snipz", "Über snipz", "Acerca de snipz")
 X(M_EXIT, "退出", "結束", "Quit", "終了", "종료", "Quitter", "Beenden", "Salir")
 X(TAGLINE,
   "轻量、快速的截图与贴图工具", "輕量、快速的截圖與貼圖工具", "A light, fast screenshot and pin tool",
@@ -524,13 +524,13 @@ X(HK_WARN_2,
   "\nÄndern lassen sie sich in den Einstellungen über das Tray-Symbol.",
   "\nCámbialos en los ajustes, desde el icono de la bandeja.")
 
-/* ---- preferences (settings.c, snipwing.rc) ---- */
+/* ---- preferences (settings.c, snipz.rc) ---- */
 X(SETTINGS_TITLE,
-  "snipwing 首选项", "snipwing 偏好設定", "snipwing Settings", "snipwing 設定", "snipwing 설정",
-  "Préférences de snipwing", "snipwing-Einstellungen", "Ajustes de snipwing")
+  "snipz 首选项", "snipz 偏好設定", "snipz Settings", "snipz 設定", "snipz 설정",
+  "Préférences de snipz", "snipz-Einstellungen", "Ajustes de snipz")
 X(SHORTCUTS_TITLE,
-  "snipwing 快捷键", "snipwing 快速鍵", "snipwing Shortcuts", "snipwing ショートカット", "snipwing 단축키",
-  "Raccourcis de snipwing", "snipwing-Tastenkürzel", "Atajos de snipwing")
+  "snipz 快捷键", "snipz 快速鍵", "snipz Shortcuts", "snipz ショートカット", "snipz 단축키",
+  "Raccourcis de snipz", "snipz-Tastenkürzel", "Atajos de snipz")
 /* the tabs, in the order of PG_* */
 X(TAB_GENERAL, "常规", "一般", "General", "全般", "일반", "Général", "Allgemein", "General")
 X(TAB_CAPTURE, "截屏", "截圖", "Capture", "キャプチャ", "캡처", "Capture", "Aufnahme", "Captura")
@@ -545,14 +545,14 @@ X(G_TRAY,
   "显示托盘图标", "顯示系統匣圖示", "Show the tray icon", "トレイアイコンを表示", "트레이 아이콘 표시",
   "Icône dans la zone de notification", "Tray-Symbol anzeigen", "Mostrar el icono de la bandeja")
 X(G_TRAY_HIDDEN,
-  "托盘图标已隐藏 打开首选项的方法：\n\t1- 再次运行snipwing.exe\n\t2- 贴图时 右键菜单打开首选项",
-  "系統匣圖示已隱藏 開啟偏好設定的方法：\n\t1- 再次執行snipwing.exe\n\t2- 貼圖時 右鍵選單開啟偏好設定",
-  "The tray icon is hidden. To open Settings:\n\t1- Start snipwing.exe again\n\t2- Right-click a pin and choose Settings",
-  "トレイアイコンを非表示にしました。設定を開く方法：\n\t1- snipwing.exe をもう一度起動する\n\t2- ピン留めを右クリックして設定を開く",
-  "트레이 아이콘을 숨겼습니다. 설정을 여는 방법:\n\t1- snipwing.exe를 다시 실행\n\t2- 고정 이미지를 마우스 오른쪽 버튼으로 클릭하고 설정 선택",
-  "L'icône est masquée. Pour ouvrir les préférences :\n\t1- Relancez snipwing.exe\n\t2- Clic droit sur une épingle, puis Préférences",
-  "Das Tray-Symbol ist ausgeblendet. So öffnen Sie die Einstellungen:\n\t1- snipwing.exe erneut starten\n\t2- Rechtsklick auf einen Pin, dann Einstellungen",
-  "El icono está oculto. Para abrir los ajustes:\n\t1- Vuelve a iniciar snipwing.exe\n\t2- Clic derecho en una imagen fijada y elige Ajustes")
+  "托盘图标已隐藏 打开首选项的方法：\n\t1- 再次运行snipz.exe\n\t2- 贴图时 右键菜单打开首选项",
+  "系統匣圖示已隱藏 開啟偏好設定的方法：\n\t1- 再次執行snipz.exe\n\t2- 貼圖時 右鍵選單開啟偏好設定",
+  "The tray icon is hidden. To open Settings:\n\t1- Start snipz.exe again\n\t2- Right-click a pin and choose Settings",
+  "トレイアイコンを非表示にしました。設定を開く方法：\n\t1- snipz.exe をもう一度起動する\n\t2- ピン留めを右クリックして設定を開く",
+  "트레이 아이콘을 숨겼습니다. 설정을 여는 방법:\n\t1- snipz.exe를 다시 실행\n\t2- 고정 이미지를 마우스 오른쪽 버튼으로 클릭하고 설정 선택",
+  "L'icône est masquée. Pour ouvrir les préférences :\n\t1- Relancez snipz.exe\n\t2- Clic droit sur une épingle, puis Préférences",
+  "Das Tray-Symbol ist ausgeblendet. So öffnen Sie die Einstellungen:\n\t1- snipz.exe erneut starten\n\t2- Rechtsklick auf einen Pin, dann Einstellungen",
+  "El icono está oculto. Para abrir los ajustes:\n\t1- Vuelve a iniciar snipz.exe\n\t2- Clic derecho en una imagen fijada y elige Ajustes")
 X(G_PIN_TOP,
   "贴图置顶", "貼圖置頂", "Keep pins on top", "ピンを常に手前に表示", "고정 이미지를 항상 위에",
   "Épingles toujours au premier plan", "Pins immer im Vordergrund", "Imágenes fijadas siempre visibles")
@@ -798,14 +798,14 @@ X(U_NET_FAILED,
   "確認に失敗。接続を確認してください。", "확인 실패. 네트워크를 확인하세요.", "Échec. Vérifiez le réseau.",
   "Fehlgeschlagen. Netzwerk prüfen.", "Error. Revisa la conexión.")
 X(U_CONFIRM,
-  "更新时 snipwing 会重新启动，屏幕上的贴图会关掉。\n要继续吗？",
-  "更新時 snipwing 會重新啟動，螢幕上的貼圖會關掉。\n要繼續嗎？",
-  "Updating restarts snipwing and closes the pins on screen.\nContinue?",
-  "更新すると snipwing が再起動し、画面上のピンは閉じられます。\n続けますか？",
-  "업데이트하면 snipwing가 다시 시작되고 화면의 고정 이미지가 닫힙니다.\n계속할까요?",
-  "La mise à jour relance snipwing et ferme les épingles à l'écran.\nContinuer ?",
-  "Das Update startet snipwing neu und schließt die Pins auf dem Bildschirm.\nFortfahren?",
-  "Al actualizar, snipwing se reinicia y se cierran las imágenes fijadas.\n¿Continuar?")
+  "更新时 snipz 会重新启动，屏幕上的贴图会关掉。\n要继续吗？",
+  "更新時 snipz 會重新啟動，螢幕上的貼圖會關掉。\n要繼續嗎？",
+  "Updating restarts snipz and closes the pins on screen.\nContinue?",
+  "更新すると snipz が再起動し、画面上のピンは閉じられます。\n続けますか？",
+  "업데이트하면 snipz가 다시 시작되고 화면의 고정 이미지가 닫힙니다.\n계속할까요?",
+  "La mise à jour relance snipz et ferme les épingles à l'écran.\nContinuer ?",
+  "Das Update startet snipz neu und schließt die Pins auf dem Bildschirm.\nFortfahren?",
+  "Al actualizar, snipz se reinicia y se cierran las imágenes fijadas.\n¿Continuar?")
 X(U_DOWNLOADING, "正在下载...", "正在下載...", "Downloading...", "ダウンロード中...", "다운로드 중...",
   "Téléchargement...", "Download läuft...", "Descargando...")
 X(U_DOWNLOAD_PCT,
@@ -833,30 +833,30 @@ X(AUTOSTART_DEL_FAILED,
 
 /* ---- uninstall (uninstall.c); the title is also the Start menu shortcut's name ---- */
 X(UNINST_TITLE,
-  "卸载 snipwing", "解除安裝 snipwing", "Uninstall snipwing", "snipwing のアンインストール", "snipwing 제거",
-  "Désinstaller snipwing", "snipwing deinstallieren", "Desinstalar snipwing")
+  "卸载 snipz", "解除安裝 snipz", "Uninstall snipz", "snipz のアンインストール", "snipz 제거",
+  "Désinstaller snipz", "snipz deinstallieren", "Desinstalar snipz")
 X(UNINST_CONFIRM,
-  "要卸载 snipwing 吗？\n程序、设置和快捷方式都会删除。", "要解除安裝 snipwing 嗎？\n程式、設定和捷徑都會刪除。",
-  "Uninstall snipwing?\nThe program, its settings and shortcuts will be removed.",
-  "snipwing をアンインストールしますか？\nプログラム、設定、ショートカットが削除されます。",
-  "snipwing를 제거할까요?\n프로그램, 설정, 바로 가기가 모두 삭제됩니다.",
-  "Désinstaller snipwing ?\nLe programme, ses réglages et ses raccourcis seront supprimés.",
-  "snipwing deinstallieren?\nProgramm, Einstellungen und Verknüpfungen werden entfernt.",
-  "¿Desinstalar snipwing?\nSe eliminarán el programa, sus ajustes y sus accesos directos.")
+  "要卸载 snipz 吗？\n程序、设置和快捷方式都会删除。", "要解除安裝 snipz 嗎？\n程式、設定和捷徑都會刪除。",
+  "Uninstall snipz?\nThe program, its settings and shortcuts will be removed.",
+  "snipz をアンインストールしますか？\nプログラム、設定、ショートカットが削除されます。",
+  "snipz를 제거할까요?\n프로그램, 설정, 바로 가기가 모두 삭제됩니다.",
+  "Désinstaller snipz ?\nLe programme, ses réglages et ses raccourcis seront supprimés.",
+  "snipz deinstallieren?\nProgramm, Einstellungen und Verknüpfungen werden entfernt.",
+  "¿Desinstalar snipz?\nSe eliminarán el programa, sus ajustes y sus accesos directos.")
 X(UNINST_DONE,
-  "snipwing 已卸载。", "snipwing 已解除安裝。", "snipwing was uninstalled.",
-  "snipwing をアンインストールしました。", "snipwing가 제거되었습니다.", "snipwing a été désinstallé.",
-  "snipwing wurde deinstalliert.", "snipwing se ha desinstalado.")
+  "snipz 已卸载。", "snipz 已解除安裝。", "snipz was uninstalled.",
+  "snipz をアンインストールしました。", "snipz가 제거되었습니다.", "snipz a été désinstallé.",
+  "snipz wurde deinstalliert.", "snipz se ha desinstalado.")
 
-/* ---- the comments at the top of snipwing.ini (config.c) ---- */
+/* ---- the comments at the top of snipz.ini (config.c) ---- */
 X(INI_1,
-  "; snipwing 设置（删除本文件即恢复默认）\r\n", "; snipwing 設定（刪除本檔案即還原預設值）\r\n",
-  "; snipwing settings (delete this file to reset them)\r\n",
-  "; snipwing の設定（このファイルを削除すると既定に戻ります）\r\n",
-  "; snipwing 설정 (이 파일을 지우면 기본값으로 돌아갑니다)\r\n",
-  "; Réglages de snipwing (supprimez ce fichier pour les réinitialiser)\r\n",
-  "; snipwing-Einstellungen (Datei löschen setzt sie zurück)\r\n",
-  "; Ajustes de snipwing (borra este archivo para restablecerlos)\r\n")
+  "; snipz 设置（删除本文件即恢复默认）\r\n", "; snipz 設定（刪除本檔案即還原預設值）\r\n",
+  "; snipz settings (delete this file to reset them)\r\n",
+  "; snipz の設定（このファイルを削除すると既定に戻ります）\r\n",
+  "; snipz 설정 (이 파일을 지우면 기본값으로 돌아갑니다)\r\n",
+  "; Réglages de snipz (supprimez ce fichier pour les réinitialiser)\r\n",
+  "; snipz-Einstellungen (Datei löschen setzt sie zurück)\r\n",
+  "; Ajustes de snipz (borra este archivo para restablecerlos)\r\n")
 X(INI_2,
   "; 热键写法：F1、Ctrl+Alt+A、Shift+PrtSc，none 表示不用\r\n",
   "; 快速鍵寫法：F1、Ctrl+Alt+A、Shift+PrtSc，none 表示不用\r\n",

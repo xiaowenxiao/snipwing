@@ -484,7 +484,14 @@ static bool documentation_sample(bool privacy)
 int WINAPI __wrap_wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
 {
     (void)prev; (void)cmd; (void)show;
-    HWND window = CreateWindowW(L"STATIC", L"snipwing QA", WS_POPUP, 0, 0, W, H, NULL, NULL, inst, NULL);
+    const int sizes[] = {16,20,24,32,40,48,64,128,256};
+    for (int i = 0; i < COUNTOF(sizes); i++) {
+        int size = sizes[i];
+        HICON icon = LoadImageW(inst, MAKEINTRESOURCEW(1), IMAGE_ICON, size, size, 0);
+        if (!icon) return 82;
+        DestroyIcon(icon);
+    }
+    HWND window = CreateWindowW(L"STATIC", L"snipz QA", WS_POPUP, 0, 0, W, H, NULL, NULL, inst, NULL);
     if (!window)
         return 1;
     memcpy(O + OV_HWND, &window, sizeof(window));

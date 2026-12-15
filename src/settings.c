@@ -1,7 +1,7 @@
 /* Preferences window: six tabs (general, capture, hotkeys, update, text recognition,
  * about); changes apply immediately.
  *
- * Every change is written to snipwing.ini and the background process is told to
+ * Every change is written to snipz.ini and the background process is told to
  * reload it (`_reload`), which also reports whether each hotkey could be
  * registered (shown as a green check or red cross). While a hotkey field is
  * recording, the background process releases its hotkeys (`_hotkeys off`) so the
@@ -40,7 +40,7 @@ typedef HRESULT(WINAPI *PFN_DrawThemeParentBackground)(HWND, HDC, const RECT *);
 #define WM_APP_SHOW_PAGE (WM_APP + 24)    /* wParam = page, lParam = begin its download; from a second `--settings <page>` */
 #define WM_APP_OCR_PROGRESS (WM_APP + 25) /* wParam = percent */
 #define WM_APP_OCR_DONE (WM_APP + 26)     /* wParam = OCR_GET_... */
-#define WM_APP_SAVE_FAILED (WM_APP + 27)  /* snipwing.ini could not be written */
+#define WM_APP_SAVE_FAILED (WM_APP + 27)  /* snipz.ini could not be written */
 
 enum { PG_GENERAL, PG_CAPTURE, PG_HOTKEYS, PG_UPDATE, PG_OCR, PG_ABOUT, PG_COUNT };
 enum { RI_NONE, RI_CLEAR, RI_OK, RI_FAIL, RI_HELP }; /* round icons */
@@ -104,9 +104,9 @@ static void apply(void)
 
 static bool startup_link(WCHAR *path)
 {
-    if (!S.folder || FAILED(S.folder(NULL, CSIDL_STARTUP, NULL, 0, path)))
+    if (!S.folder || FAILED(S.folder(NULL, CSIDL_STARTUP, NULL, 0, path)) || lstrlenW(path) + COUNTOF(L"\\snipz.lnk") > MAX_PATH)
         return false;
-    lstrcatW(path, L"\\snipwing.lnk");
+    lstrcatW(path, L"\\snipz.lnk");
     return true;
 }
 
@@ -130,7 +130,7 @@ static bool autostart_set(bool on)
     if (SUCCEEDED(com_create(&CLSID_ShellLink, &IID_IShellLinkW, (void **)&sh))) {
         IShellLinkW_SetPath(sh, exe);
         IShellLinkW_SetWorkingDirectory(sh, dir);
-        IShellLinkW_SetDescription(sh, L"snipwing");
+        IShellLinkW_SetDescription(sh, L"snipz");
         if (SUCCEEDED(IShellLinkW_QueryInterface(sh, &IID_IPersistFile, (void **)&pf))) {
             ok = SUCCEEDED(IPersistFile_Save(pf, link, TRUE));
             IPersistFile_Release(pf);
@@ -864,7 +864,7 @@ static DWORD WINAPI check_thread(void *p)
 
 static void upd_check(void)
 {
-    if (!SNIPWING_UPSTREAM_UPDATES || S.busy)
+    if (!SNIPZ_UPSTREAM_UPDATES || S.busy)
         return;
     upd_buttons(false, false);
     upd_status(T(U_CHECKING));
@@ -916,7 +916,7 @@ static DWORD WINAPI fetch_thread(void *p)
 }
 
 /* The installer (/update) closes the background process, swaps the files (a running
- * exe like this one is moved aside) and starts snipwing again. */
+ * exe like this one is moved aside) and starts snipz again. */
 static DWORD WINAPI install_thread(void *proc)
 {
     DWORD code = 1;
@@ -928,7 +928,7 @@ static DWORD WINAPI install_thread(void *proc)
     return 0;
 }
 
-/* Number of pins on screen; updating restarts snipwing, which closes them. */
+/* Number of pins on screen; updating restarts snipz, which closes them. */
 static int daemon_pins(void)
 {
     HWND d = ipc_find();
@@ -947,7 +947,7 @@ static int daemon_pins(void)
 
 static void upd_install(void)
 {
-    if (!SNIPWING_UPSTREAM_UPDATES || S.busy || g_upd.state != UPD_NEWER)
+    if (!SNIPZ_UPSTREAM_UPDATES || S.busy || g_upd.state != UPD_NEWER)
         return;
     if (S.portable || g_upd.portable) {
         WCHAR url[256];
@@ -1234,7 +1234,7 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         ocr_show();
         break;
     case IDC_U_AUTO:
-        S.cfg.auto_update = SNIPWING_UPSTREAM_UPDATES && IsDlgButtonChecked(page, IDC_U_AUTO) == BST_CHECKED;
+        S.cfg.auto_update = SNIPZ_UPSTREAM_UPDATES && IsDlgButtonChecked(page, IDC_U_AUTO) == BST_CHECKED;
         apply();
         break;
     case IDC_EXIT_ASK:
@@ -1509,9 +1509,9 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         CheckDlgButton(c, IDC_DISABLE_WHEEL, S.cfg.disable_wheel ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(c, IDC_REMEMBER_TOOL, S.cfg.remember_tool ? BST_CHECKED : BST_UNCHECKED);
         HWND about = S.page[PG_ABOUT];
-        wsprintfW(t, T(A_VERSION), S.portable ? SNIPWING_VERSION L" portable" : SNIPWING_VERSION);
+        wsprintfW(t, T(A_VERSION), S.portable ? SNIPZ_VERSION L" portable" : SNIPZ_VERSION);
         SetDlgItemTextW(about, IDC_VERSION, t);
-        wsprintfW(t, T(A_RELEASE_DATE), SNIPWING_RELEASE_DATE);
+        wsprintfW(t, T(A_RELEASE_DATE), SNIPZ_RELEASE_DATE);
         SetDlgItemTextW(about, IDC_RELEASE_DATE, t);
         SetDlgItemTextW(about, IDC_PROJECT, UPDATE_HOST UPDATE_REPO); /* the link is its own text */
         HRSRC license = FindResourceW(NULL, MAKEINTRESOURCEW(IDR_LICENSE), RT_RCDATA);
@@ -1524,7 +1524,7 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             SetDlgItemTextW(about, IDC_NOTICE, notice);
         }
         HWND u = S.page[PG_UPDATE];
-        wsprintfW(t, T(U_VERSION), SNIPWING_VERSION);
+        wsprintfW(t, T(U_VERSION), SNIPZ_VERSION);
         SetDlgItemTextW(u, IDC_U_VERSION, t);
         CheckDlgButton(u, IDC_U_AUTO, S.cfg.auto_update ? BST_CHECKED : BST_UNCHECKED);
         ShowWindow(GetDlgItem(u, IDC_U_INSTALL), SW_HIDE);
@@ -1532,7 +1532,7 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             SetDlgItemTextW(u, IDC_U_INSTALL, T(U_RELEASES));
             SetDlgItemTextW(u, IDC_HINT, T(U_PORTABLE));
         }
-        if (!SNIPWING_UPSTREAM_UPDATES) {
+        if (!SNIPZ_UPSTREAM_UPDATES) {
             EnableWindow(GetDlgItem(u, IDC_U_CHECK), FALSE);
             EnableWindow(GetDlgItem(u, IDC_U_AUTO), FALSE);
             SetDlgItemTextW(u, IDC_HINT, T(U_DISABLED));
@@ -1666,7 +1666,7 @@ static void helper_init(HINSTANCE inst)
     wc.lpfnWndProc = hk_proc;
     wc.hInstance = inst;
     wc.hCursor = LoadCursorW(NULL, IDC_HAND);
-    wc.lpszClassName = L"snipwing.hotkey";
+    wc.lpszClassName = L"snipz.hotkey";
     RegisterClassW(&wc);
     for (int id = 1; id < HK_COUNT; id++)
         S.state[id] = 2;
@@ -1696,7 +1696,7 @@ int settings_main(HINSTANCE inst, const WCHAR *page)
     } while (S.reopen);
     if (S.busy && !S.installing && S.setup[0]) /* closed right after a download */
         DeleteFileW(S.setup);
-    if (g_relaunch) { /* show the new version: ask the new snipwing to open this page */
+    if (g_relaunch) { /* show the new version: ask the new snipz to open this page */
         HWND d = NULL;
         for (int i = 0; i < 50 && !(d = ipc_find()); i++)
             Sleep(100);

@@ -1,6 +1,6 @@
 /* Text recognition as the user meets it.
  *
- * Everything the user sees of it lives in a helper process (snipwing.exe --ocr): the
+ * Everything the user sees of it lives in a helper process (snipz.exe --ocr): the
  * module's 20 MB, the text panel with its edit control, the notice. The background
  * program only hands over pictures, so nothing of this is ever loaded into it, and
  * all of it is gone when the helper leaves.
@@ -22,7 +22,7 @@
  * capture's own keys keep working. A helper with nothing on the screen and nothing
  * to do leaves after a while.
  *
- * snipwing.exe --ocr-file <picture> [--tab] prints a picture's text instead (UTF-8,
+ * snipz.exe --ocr-file <picture> [--tab] prints a picture's text instead (UTF-8,
  * on standard output): for scripts. */
 #include "ocr.h"
 #include "draw.h"
@@ -34,9 +34,9 @@
 #include <dwmapi.h>
 #include <math.h>
 
-#define PANEL_CLASS L"snipwing.text"
-#define NOTICE_CLASS L"snipwing.notice"
-#define HUB_CLASS L"snipwing.ocr"
+#define PANEL_CLASS L"snipz.text"
+#define NOTICE_CLASS L"snipz.notice"
+#define HUB_CLASS L"snipz.ocr"
 #define HELPER_IDLE_MS 30000 /* how long a helper with nothing to do stays */
 
 enum { OP_PANEL = 1, OP_COPY, OP_HIDE };
@@ -379,7 +379,7 @@ void ocr_then(int mode)
     }
 }
 
-/* The text hotkeys and `snipwing ocr`. While capturing they act on the selection
+/* The text hotkeys and `snipz ocr`. While capturing they act on the selection
  * there is; otherwise a capture begins that reads its selection as soon as it is made. */
 void ocr_capture(bool copy)
 {
@@ -564,7 +564,7 @@ static void notice_show(const WCHAR *line, const WCHAR *more, int stay_ms)
         wc.lpszClassName = NOTICE_CLASS;
         RegisterClassW(&wc);
         N.hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
-                                 NOTICE_CLASS, L"snipwing", WS_POPUP, 0, 0, 0, 0, NULL, NULL, wc.hInstance, NULL);
+                                 NOTICE_CLASS, L"snipz", WS_POPUP, 0, 0, 0, 0, NULL, NULL, wc.hInstance, NULL);
         if (!N.hwnd)
             return;
         int round = 2; /* DWMWCP_ROUND, Windows 11; ignored before */
@@ -931,7 +931,7 @@ static void panel_place(const Wire *w)
         U.font = ui_font(s, 14.f);
         if (!U.white)
             U.white = CreateSolidBrush(RGB(255, 255, 255));
-        U.panel = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_CONTROLPARENT, PANEL_CLASS, L"snipwing",
+        U.panel = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_CONTROLPARENT, PANEL_CLASS, L"snipz",
                                   WS_POPUP | WS_CLIPCHILDREN, 0, 0, 0, 0, owner, NULL, wc.hInstance, NULL);
         if (!U.panel)
             return;
@@ -1128,7 +1128,7 @@ static DWORD WINAPI pipe_thread(void *arg)
     return 0;
 }
 
-/* snipwing.exe --ocr-file <picture> [--tab]: the text on standard output */
+/* snipz.exe --ocr-file <picture> [--tab]: the text on standard output */
 static int ocr_file(int argc, WCHAR **argv)
 {
     Img img;
@@ -1157,7 +1157,7 @@ static int ocr_file(int argc, WCHAR **argv)
     return lines ? EXIT_OK : EXIT_NOTHING;
 }
 
-/* snipwing.exe --ocr: load the module, then do what comes down the pipe */
+/* snipz.exe --ocr: load the module, then do what comes down the pipe */
 int ocr_helper(int argc, WCHAR **argv)
 {
     if (argc > 1 && arg_eq(argv[1], L"--ocr-file"))

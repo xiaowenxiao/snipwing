@@ -1,6 +1,6 @@
-/* `snipwing.exe --uninstall [/S]`: removes exactly what the installer and the app
+/* `snipz.exe --uninstall [/S]`: removes exactly what the installer and the app
  * created, by name: the Start menu folder, the Startup shortcut, the program files
- * and snipwing.ini next to this exe. Never deletes anything recursively; the folder
+ * and snipz.ini next to this exe. Never deletes anything recursively; the folder
  * itself is only removed when it is empty. The running exe is deleted by a small
  * hidden cmd.exe after this process exits. */
 #include "ocr.h"
@@ -34,9 +34,9 @@ static void wait_end(HANDLE p)
     }
 }
 
-/* Close a snipwing window (and with it its process) and wait for the process to end,
+/* Close a snipz window (and with it its process) and wait for the process to end,
  * so its exe is no longer in use. One that runs as administrator never gets WM_CLOSE
- * from here: its background process is sent the `quit` command of snipwing.com instead,
+ * from here: its background process is sent the `quit` command of snipz.com instead,
  * which it lets in, and closes its helper windows itself. Such a helper's process is
  * returned, to be waited for after that. */
 static HANDLE close_wait(HWND w, bool daemon)
@@ -98,13 +98,13 @@ int uninstall_main(bool silent)
 
     for (int i = 0; i < 20 && !ocr_remove(); i++) /* the text recognition module; its helper may take a moment to leave */
         Sleep(100);
-    static const WCHAR *files[] = {L"snipwing.com", L"snipwing.ini", L"snipwing.exe.new", L"snipwing.com.new",
-                                   L"snipwing.LICENSE.txt", L"snipwing.LICENSE.txt.new"};
+    static const WCHAR *files[] = {L"snipz.com", L"snipz.ini", L"snipz.exe.new", L"snipz.com.new",
+                                   L"snipz.LICENSE.txt", L"snipz.LICENSE.txt.new"};
     for (int i = 0; i < COUNTOF(files); i++)
         if (join(p, dir, files[i]))
             DeleteFileW(p);
-    WIN32_FIND_DATAW fd; /* snipwing.exe.old, snipwing.com.old, snipwing.exe.<n>.old */
-    HANDLE fh = join(q, dir, L"snipwing.*.old") ? FindFirstFileW(q, &fd) : INVALID_HANDLE_VALUE;
+    WIN32_FIND_DATAW fd; /* snipz.exe.old, snipz.com.old, snipz.exe.<n>.old */
+    HANDLE fh = join(q, dir, L"snipz.*.old") ? FindFirstFileW(q, &fd) : INVALID_HANDLE_VALUE;
     if (fh != INVALID_HANDLE_VALUE) {
         do
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && join(p, dir, fd.cFileName))

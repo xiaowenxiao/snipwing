@@ -1,4 +1,4 @@
-/* snipwing.exe: the background process (hotkeys, tray icon, capture overlay, pins, IPC),
+/* snipz.exe: the background process (hotkeys, tray icon, capture overlay, pins, IPC),
  * plus the internal helper modes (--save-dialog, --settings, --shortcuts,
  * --update-check, --ocr, --quick-save, --uninstall), each its own short-lived process. */
 #include "common.h"
@@ -339,7 +339,7 @@ static void add_label(Str *out, const WCHAR *label)
 
 static void status_text(Str *out)
 {
-    str_addf(out, T(ST_RUNNING), SNIPWING_VERSION, GetCurrentProcessId());
+    str_addf(out, T(ST_RUNNING), SNIPZ_VERSION, GetCurrentProcessId());
     for (int id = 1; id < HK_COUNT; id++) {
         const Hotkey *k = &D.hk[id];
         add_label(out, g_tr[S_ST_HK_CAPTURE + id - 1]);
@@ -367,7 +367,7 @@ static void status_json(Str *out)
 {
     static const WCHAR *keys[HK_COUNT] = {NULL, L"capture", L"quick", L"pin", L"toggle_pins", L"ocr", L"ocr_copy"};
     str_addf(out, L"{\"running\":true,\"version\":\"%s\",\"pid\":%lu,\"backend\":\"%s\",\"capturing\":%s,\"pins\":%d,",
-             SNIPWING_VERSION, GetCurrentProcessId(), shot_backend(), ov_active() ? L"true" : L"false", pin_count());
+             SNIPZ_VERSION, GetCurrentProcessId(), shot_backend(), ov_active() ? L"true" : L"false", pin_count());
     str_add(out, L"\"hotkeys\":{");
     for (int id = 1; id < HK_COUNT; id++)
         str_addf(out, L"%s\"%s\":{\"key\":\"%s\",\"ok\":%s}", id > 1 ? L"," : L"", keys[id], D.hk[id].text,
@@ -394,7 +394,7 @@ static void status_json(Str *out)
 static void tray_tip(WCHAR *tip, int cap)
 {
     WCHAR t[256];
-    lstrcpyW(t, L"snipwing");
+    lstrcpyW(t, L"snipz");
     for (int i = 0; i < 2; i++) {
         const Hotkey *k = &D.hk[i ? HK_PIN : HK_CAPTURE];
         if (k->vk)
@@ -523,7 +523,7 @@ static void apply_config(const Config *c, bool force_keys)
     else
         tray_remove();
     /* the result is shown as a tray balloon: without the icon there is no point checking. */
-    bool check = SNIPWING_UPSTREAM_UPDATES && c->auto_update && c->tray;
+    bool check = SNIPZ_UPSTREAM_UPDATES && c->auto_update && c->tray;
     if (check && !D.update_timer) {
         D.update_timer = SetTimer(D.hwnd, TIMER_UPDATE, UPDATE_FIRST_MS, NULL) != 0;
     } else if (!check && D.update_timer) {
@@ -576,7 +576,7 @@ static DWORD WINAPI settings_wait(void *proc)
     return 0;
 }
 
-/* Start snipwing.exe with a helper switch (its own short-lived process). quiet: a
+/* Start snipz.exe with a helper switch (its own short-lived process). quiet: a
  * background job, so no busy cursor while it starts. */
 static bool run_helper(const WCHAR *args, bool quiet)
 {
@@ -644,7 +644,7 @@ bool settings_open(const WCHAR *page)
     return true;
 }
 
-/* snipwing.ini again: the preferences window saves every change, the language too. */
+/* snipz.ini again: the preferences window saves every change, the language too. */
 static void reload(void)
 {
     lang_init(NULL);
@@ -865,7 +865,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, Str *out)
         return EXIT_OK;
     }
     if (arg_eq(c, L"_update")) { /* from `--update-check` */
-        if (SNIPWING_UPSTREAM_UPDATES && argc > 1)
+        if (SNIPZ_UPSTREAM_UPDATES && argc > 1)
             update_notify(argv[1]);
         return EXIT_OK;
     }
@@ -874,7 +874,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, Str *out)
         long_cancel();
         return EXIT_OK;
     }
-    /* snipwing was started while it runs (_again), or `settings`; `settings update`, `settings ocr`,
+    /* snipz was started while it runs (_again), or `settings`; `settings update`, `settings ocr`,
      * `settings about`: on that tab */
     if (arg_eq(c, L"_again") || arg_eq(c, L"settings")) {
         static const WCHAR *pages[] = {L"update", L"ocr", L"about"};
@@ -889,7 +889,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, Str *out)
         return EXIT_OK;
     }
     if (arg_eq(c, L"version") || arg_eq(c, L"--version")) {
-        str_addf(out, L"snipwing %s\n", SNIPWING_VERSION);
+        str_addf(out, L"snipz %s\n", SNIPZ_VERSION);
         return EXIT_OK;
     }
     str_addf(out, T(ERR_UNKNOWN_CMD), c);
@@ -1001,7 +1001,7 @@ void save_dialog_file(int argc, WCHAR **argv, WCHAR *file)
         n = lstrlenW(file);
     if (n && file[n - 1] != L'\\')
         file[n++] = L'\\';
-    lstrcpynW(file + n, argc > 2 ? argv[2] : L"snipwing.png", 2 * MAX_PATH - n);
+    lstrcpynW(file + n, argc > 2 ? argv[2] : L"snipz.png", 2 * MAX_PATH - n);
 }
 
 /* ---- the quick capture: the screen the mouse is on, into a file, at once and without a window ---- */
@@ -1040,7 +1040,7 @@ static void quick_close(HANDLE give[2])
             CloseHandle(give[i]);
 }
 
-/* snipwing.exe --quick-save <mapping>,<event>, with those two handles inherited and no
+/* snipz.exe --quick-save <mapping>,<event>, with those two handles inherited and no
  * other. A thread: it takes some milliseconds, and the pixels are copied meanwhile. */
 static DWORD WINAPI quick_helper(void *give)
 {
@@ -1261,7 +1261,7 @@ static void tray_menu(POINT at)
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     menu_item(m, TM_SETTINGS, T(M_SETTINGS), 0, true);
     menu_item(m, TM_HELP, T(M_HELP), 0, true);
-    if (SNIPWING_UPSTREAM_UPDATES)
+    if (SNIPZ_UPSTREAM_UPDATES)
         menu_item(m, TM_UPDATE, T(M_UPDATE), 0, true);
     menu_item(m, TM_ABOUT, T(M_ABOUT), 0, true);
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
@@ -1338,7 +1338,7 @@ static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             KillTimer(h, TIMER_MENU_CAPTURE);
             if (!ov_active())
                 ov_begin();
-        } else if (SNIPWING_UPSTREAM_UPDATES && wp == TIMER_UPDATE) { /* the check runs in its own process */
+        } else if (SNIPZ_UPSTREAM_UPDATES && wp == TIMER_UPDATE) { /* the check runs in its own process */
             SetTimer(h, TIMER_UPDATE, UPDATE_EVERY_MS, NULL);
             if (D.cfg.auto_update && D.cfg.tray)
                 run_helper(L" --update-check", true);
@@ -1446,7 +1446,7 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli)
             SetCurrentDirectoryW(exe_dir);
             /* left by an update that had to move running files aside */
             WIN32_FIND_DATAW fd;
-            HANDLE fh = FindFirstFileW(L"snipwing.*.old", &fd);
+            HANDLE fh = FindFirstFileW(L"snipz.*.old", &fd);
             if (fh != INVALID_HANDLE_VALUE) {
                 do
                     if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
@@ -1463,11 +1463,11 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli)
     wc.lpszClassName = DAEMON_CLASS;
     if (!RegisterClassW(&wc))
         return EXIT_FAIL;
-    D.hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, DAEMON_CLASS, L"snipwing", WS_POPUP, 0, 0, 0, 0, NULL, NULL, inst, NULL);
+    D.hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, DAEMON_CLASS, L"snipz", WS_POPUP, 0, 0, 0, 0, NULL, NULL, inst, NULL);
     if (!D.hwnd)
         return EXIT_FAIL;
     /* Commands from programs with fewer rights only when this one runs as administrator, so that the user's
-     * own programs, snipwing.com among them, still reach it. Else Windows keeps those programs out. */
+     * own programs, snipz.com among them, still reach it. Else Windows keeps those programs out. */
     if (elevated())
         ChangeWindowMessageFilterEx(D.hwnd, WM_COPYDATA, MSGFLT_ALLOW, NULL);
     D.wm_taskbar = RegisterWindowMessageW(L"TaskbarCreated");
@@ -1476,7 +1476,7 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli)
     if (!ov_init(inst, D.hwnd) || !pin_init(inst, D.hwnd))
         return EXIT_FAIL;
 
-    /* Settings: defaults, then snipwing.ini, then command-line start options
+    /* Settings: defaults, then snipz.ini, then command-line start options
      * (lenient here: invalid ones are reported by the CLI's own start call). */
     bool start = argc == 0 || arg_eq(argv[0], L"start") || argv[0][0] == L'-';
     StartOpts so = {0};
@@ -1505,14 +1505,14 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli)
         str_add(&msg, T(HK_WARN_1));
         status_text(&msg);
         str_add(&msg, T(HK_WARN_2));
-        MessageBoxW(NULL, msg.p, L"snipwing", MB_OK | MB_ICONWARNING);
+        MessageBoxW(NULL, msg.p, L"snipz", MB_OK | MB_ICONWARNING);
         str_free(&msg);
     }
-    if (!start) { /* e.g. `snipwing.exe capture` or `snipwing.exe pin a.png` */
+    if (!start) { /* e.g. `snipz.exe capture` or `snipz.exe pin a.png` */
         Str out = {0};
         int code = cmd_run(argc, argv, cwd, &out);
         if (code && out.n && !from_cli)
-            MessageBoxW(NULL, out.p, L"snipwing", MB_OK | MB_ICONWARNING);
+            MessageBoxW(NULL, out.p, L"snipz", MB_OK | MB_ICONWARNING);
         str_free(&out);
     }
 
@@ -1575,7 +1575,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         Str reply = {0};
         int code = ac ? ipc_call(d, ac, av, &reply) : ipc_call(d, 1, again, &reply);
         if (code != 0 && reply.n)
-            MessageBoxW(NULL, reply.p, L"snipwing", MB_OK | MB_ICONWARNING);
+            MessageBoxW(NULL, reply.p, L"snipz", MB_OK | MB_ICONWARNING);
         str_free(&reply);
         return code < 0 ? EXIT_FAIL : code;
     }

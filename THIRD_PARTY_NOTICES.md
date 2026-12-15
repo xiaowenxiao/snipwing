@@ -1,8 +1,8 @@
-# snipwing · Third-party notices
+# snipz · Third-party notices
 
 ## Original project
 
-snipwing is an independent derivative of [MrTangLuyao/sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/8c716010f9467fd31fb96cf2c1cdd2759b1d9519).
+snipz is an independent derivative of [MrTangLuyao/sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/8c716010f9467fd31fb96cf2c1cdd2759b1d9519).
 The [MIT license](LICENSE) retains the original credits and identifies the modifications. The upstream project does not maintain this distribution.
 
 ## Optional OCR components

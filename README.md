@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="pics/icon.png" width="72" alt="snipwing">
+<img src="pics/snipz.svg" width="620" alt="snipz 闪截">
 
-# snipwing
+# snipz · 闪截
 
-**轻量常驻，极速截图。** 一次框选，完成标注、贴图或本地文字识别。
+**轻若无物，快如闪电。** 一次框选，完成标注、贴图或本地文字识别。
 
-Windows 10 / 11 x64 · 便携版仅 **361.5 KiB** · 免安装运行
+Windows 10 / 11 x64 · 便携版仅 **342 KiB** · 免安装运行
 
-[下载最新版（便携版 / 安装包）](https://github.com/xiaowenxiao/snipwing/releases/latest)
+[下载最新版（便携版 / 安装包）](https://github.com/xiaowenxiao/snipz/releases/latest)
 
 [使用指南](docs/README.zh-CN.md) · [English](docs/README.en.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md)
 
@@ -30,11 +30,11 @@ Windows 10 / 11 x64 · 便携版仅 **361.5 KiB** · 免安装运行
 
 | 项目 | 本机实测 |
 | --- | --- |
-| 便携版 / 安装包 | 361.5 KiB / 464 KiB，均不含可选 OCR 模型 |
-| 主进程内存（托盘空闲） | 专用工作集约 18.8 MiB，总工作集约 44.3 MiB |
+| 便携版 / 安装包 | 342 KiB / 425 KiB，均不含可选 OCR 模型 |
+| 主进程内存（托盘空闲） | 专用工作集约 18.8 MiB，总工作集约 44.2 MiB |
 | 空闲 CPU 活动 | 连续观察 32 秒，每 4 秒采样一次，未观察到主进程 CPU 时间增长 |
 
-文件体积采用 v26.1214.66503 的发布包。内存和 CPU 数据来自 v26.1214.65068 便携版，在一台 Windows x64 电脑上运行，使用 DXGI，测试时关闭全局热键，无贴图、无 OCR 进程。总工作集已包含专用工作集，两项无需相加。实际占用会随屏幕分辨率、贴图数量和操作变化，表中数据不代表长截图或 OCR 的峰值。
+实测版本为 v26.1215.40319。测试时在一台 Windows x64 电脑上运行主程序，使用 DXGI，关闭全局热键，无贴图、无 OCR 进程。总工作集已包含专用工作集，两项无需相加。实际占用会随屏幕分辨率、贴图数量和操作变化，表中数据不代表长截图或 OCR 的峰值。
 
 ## 标注与二次编辑
 
@@ -60,11 +60,11 @@ OCR 模块可在首选项中安装。模型就绪后，识别在本机完成，�
 
 右键托盘图标选择 **检查更新**，或打开 **首选项 → 更新**。默认开启自动检查，启用托盘时启动约 1 分钟后检查一次，此后每 24 小时检查一次。后台检查只提示，不会自动安装。
 
-- **安装版**　点击「立即更新」，程序从 [GitHub 正式版](https://github.com/xiaowenxiao/snipwing/releases/latest) 下载安装包，核对同一版本的 SHA-256 后再安装并重启。请先保存贴图。
+- **安装版**　点击「立即更新」，程序从 [GitHub 正式版](https://github.com/xiaowenxiao/snipz/releases/latest) 下载安装包，核对同一版本的 SHA-256 后再安装并重启。请先保存贴图。
 - **便携版**　点击「前往下载」，下载新版 `portable_x64.exe`，退出后替换原文件。
-- **命令行**　安装版可运行 `snipwing.com update --json` 检查版本，或用 `snipwing.com update --install` 安装新版。
+- **命令行**　安装版可运行 `snipz.com update --json` 检查版本，或用 `snipz.com update --install` 安装新版。
 
-从早期未启用更新的版本升级，请先手动下载安装一次。此后可以在首选项中随时关闭自动检查。
+从旧品牌版本迁移时，请先退出旧版，在本页下载并安装一次 snipz，之后即可在应用内检查更新。请勿同时启动两个版本，以免快捷键冲突。
 
 ## 构建与测试
 
@@ -76,14 +76,14 @@ powershell.exe -NoProfile -File .\qa\run.ps1
 .\pack.bat
 ```
 
-便携版 `snipwing.exe`、命令行工具 `snipwing.com` 和安装包 `snipwing_win_setup_amd64.exe` 输出到 `build/`。测试使用合成数据，示例图输出到 `build/qa/`。
+便携版 `snipz.exe`、命令行工具 `snipz.com` 和安装包 `snipz_win_setup_amd64.exe` 输出到 `build/`。测试使用合成数据，示例图输出到 `build/qa/`。
 
 运行 `pack.bat` 后，可在 `build/release/v<版本号>/` 找到两个带版本号的 EXE、MIT 许可和 SHA-256 校验文件。发布时使用 `vYY.MMDD.SSSSS` 标签，先将版本化的两个 EXE、`LICENSE.txt` 和 `SHA256SUMS.txt` 上传至草稿，再发布为最新正式版。
 
 ## 项目来源与许可
 
-**snipwing** 由 [xiaowenxiao](https://github.com/xiaowenxiao) 独立维护，基于 [MrTangLuyao/sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/v1.5.2) 开发。感谢 LouieTang 和原项目贡献者在原生截图、贴图与渲染方面的工作。
+**snipz** 由 [xiaowenxiao](https://github.com/xiaowenxiao) 独立维护，基于 [MrTangLuyao/sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/v1.5.2) 开发。感谢 LouieTang 和原项目贡献者在原生截图、贴图与渲染方面的工作。
 
-本分支扩展了矩形隐私处理、标注二次编辑、箭头样式、工具栏交互和 OCR 设置。两个项目独立发布，使用不同的安装目录与配置文件。问题请提交到 [snipwing Issues](https://github.com/xiaowenxiao/snipwing/issues)。
+本分支扩展了矩形隐私处理、标注二次编辑、箭头样式、工具栏交互和 OCR 设置。两个项目独立发布，使用不同的安装目录与配置文件。问题请提交到 [snipz Issues](https://github.com/xiaowenxiao/snipz/issues)。
 
 主程序、命令行工具和安装包均内嵌 [MIT 许可及版权声明](LICENSE)，可在首选项的「关于」页查看。可选 OCR 基础模块从[上游发布页](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2) 下载，模型与运行库遵循[各自的许可条款](THIRD_PARTY_NOTICES.md)。

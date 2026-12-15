@@ -7,7 +7,7 @@
  *                                                    RapidOCR converted them
  *   NOTICE.txt and the licenses                      whose work these are
  *
- * The upstream module is independent of snipwing updates. Settings downloads it from upstream
+ * The upstream module is independent of snipz updates. Settings downloads it from upstream
  * releases, where it is published once under a tag of its own; the portable program
  * with OCR has it after itself in its own file. Either way the same code takes it apart:
  * each of the seven that are not text is checked against the SHA-256 written below before
@@ -514,11 +514,11 @@ bool ocr_remove_profile(int profile)
 
 /* ---- carried by the program itself ----
  *
- * snipwing_<version>_portable_with_OCR_x64.exe is snipwing.exe with the zip put after it
+ * snipz_<version>_portable_with_OCR_x64.exe is snipz.exe with the zip put after it
  * (pack.bat: copy /b), so the module travels in the one file. The zip's last record says how
  * long its directory is and where that begins, counted from the zip's own start: so where the
  * zip begins in the program's file is known from the file's end. The first time text is to be
- * read, the folder is written beside the program. A snipwing.exe without the zip is not slowed
+ * read, the folder is written beside the program. A snipz.exe without the zip is not slowed
  * by any of this: the last 22 bytes of the file are looked at once. */
 
 typedef struct {

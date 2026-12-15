@@ -1,4 +1,4 @@
-/* snipwing.com: console front end. Starts the background process when needed,
+/* snipz.com: console front end. Starts the background process when needed,
  * forwards the command, prints the reply and returns its exit code. */
 #include "common.h"
 #include "lang.h"
@@ -79,7 +79,7 @@ static HWND spawn_daemon(int argc, WCHAR **argv, bool is_start)
     return d;
 }
 
-/* `snipwing update [--install] [--json]`: runs here, no background process needed. */
+/* `snipz update [--install] [--json]`: runs here, no background process needed. */
 static int cmd_update(int ac, WCHAR **av, bool json)
 {
     bool install = false;
@@ -123,7 +123,7 @@ static int cmd_update(int ac, WCHAR **av, bool json)
     Str out = {0};
     if (json) {
         str_addf(&out, L"{\"state\":\"%s\",\"current\":\"%s\",\"latest\":\"%s\"", kState[r.state],
-                 SNIPWING_VERSION, r.tag);
+                 SNIPZ_VERSION, r.tag);
         if (install)
             str_addf(&out, L",\"installed\":%s", installed ? L"true" : L"false");
         str_add(&out, L"}\n");
@@ -134,11 +134,11 @@ static int cmd_update(int ac, WCHAR **av, bool json)
     } else if (code != EXIT_OK) {
         str_add(&out, r.state == UPD_ERROR ? T(NET_FAILED) : T(UPD_FAILED));
     } else if (r.state == UPD_NEWER) {
-        str_addf(&out, T(NEWER), r.tag, SNIPWING_VERSION);
+        str_addf(&out, T(NEWER), r.tag, SNIPZ_VERSION);
     } else if (r.state == UPD_NONE) {
         str_add(&out, T(NO_RELEASE));
     } else {
-        str_addf(&out, T(LATEST), SNIPWING_VERSION);
+        str_addf(&out, T(LATEST), SNIPZ_VERSION);
     }
     if (out.p)
         print(out.p, code != EXIT_OK && !json);
@@ -159,12 +159,12 @@ int wmain(int argc, WCHAR **argv)
     }
     const WCHAR *c = av[0];
     if (arg_eq(c, L"help") || arg_eq(c, L"-h") || arg_eq(c, L"--help") || arg_eq(c, L"/?")) {
-        print(L"snipwing " SNIPWING_VERSION, false);
+        print(L"snipz " SNIPZ_VERSION, false);
         print(T(HELP), false);
         return EXIT_OK;
     }
     if (arg_eq(c, L"version") || arg_eq(c, L"--version")) {
-        print(L"snipwing " SNIPWING_VERSION L"\n", false);
+        print(L"snipz " SNIPZ_VERSION L"\n", false);
         return EXIT_OK;
     }
     bool json = has_json(ac, av);
