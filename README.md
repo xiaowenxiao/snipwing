@@ -4,8 +4,8 @@
 
 ### 轻若无物，快如闪电。
 
-**snipz 闪截**　Windows 10 / 11 x64 原生截图工具<br>
-标注、贴图、滚动长截图与本地文字识别
+**snipz 闪截** · Windows 10 / 11 x64<br>
+截图标注、贴图、滚动长截图与本地 OCR
 
 <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1215.40319/snipz_26.1215.40319_win_setup_amd64.exe"><img src="pics/setup.svg" width="208" alt="下载安装版 · 425 KiB"></a> <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1215.40319/snipz_26.1215.40319_portable_x64.exe"><img src="pics/portable.svg" width="208" alt="下载便携版 · 342 KiB"></a>
 
