@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="304" viewBox="0 0 1280 304">
+<defs>
+  <path id="bolt" d="M99.5 -136 L32.5 -15 H92.5 L-99.5 136 L-28.5 26 H-98.5 Z"/>
+  <g id="app">
+    <rect x="-184" y="-184" width="368" height="368" rx="92" fill="#daff38"/>
+    <g stroke="#101318" stroke-width="30" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-49 -119H-119V-52 M49 119H119V52"/>
+    </g>
+    <use xlink:href="#bolt" fill="#101318"/>
+  </g>
+  <g id="snip" fill="#fafafa" transform="translate(-580 -350)">
+    <path d="M727 295L687 318Q675 294 652 294C633 294 628 309 646 316L687 328C752 346 746 447 654 447Q600 447 580 399L625 376Q636 401 659 401C682 401 689 385 668 378L629 367C557 347 579 252 655 252Q704 252 727 295Z"/>
+    <path d="M743 443V256H796V274C831 229 912 251 912 326V443H858V337C858 283 796 286 796 342V443Z"/>
+    <circle cx="950" cy="216" r="29.5"/><path d="M923 255H977V443H923Z"/>
+    <path fill-rule="evenodd" d="M993 510V256H1046V273C1092 226 1180 259 1180 349C1180 431 1102 477 1046 426V510Z M1044 349C1044 414 1125 414 1125 349C1125 285 1044 285 1044 349Z"/>
+  </g>
+  <g id="base">
+    <use xlink:href="#app" transform="translate(268 0) scale(.83)"/>
+    <use xlink:href="#snip" transform="translate(472 0) scale(.83)"/>
+  </g>
+  <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+    <circle cx="10" cy="10" r="1.4" fill="#96a1ae" opacity=".45"/>
+  </pattern>
+  <radialGradient id="fade">
+    <stop offset="0" stop-color="#101318"/>
+    <stop offset=".56" stop-color="#101318" stop-opacity=".96"/>
+    <stop offset="1" stop-color="#101318" stop-opacity=".06"/>
+  </radialGradient>
+  <clipPath id="cut"><rect width="1280" height="304" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#cut)">
+  <rect width="1280" height="304" fill="#101318"/>
+  <rect width="1280" height="304" fill="url(#dots)"/>
+  <rect width="1280" height="304" fill="url(#fade)"/>
+  <path d="M110 0V304M1170 0V304M0 50H1280M0 254H1280" fill="none" stroke="#8b9aab" stroke-opacity=".17"/>
+  <path d="M110 88V50H148M1132 254H1170V216" stroke="#daff38" stroke-width="4" fill="none"/>
+  <path d="M1170 42v16m-8-8h16M110 246v16m-8-8h16" stroke="#798391" stroke-width="2"/>
+</g>
+<g transform="translate(222.4 -4.6) scale(.58)">
+<g transform="translate(45 0)">
+  <use xlink:href="#base" y="270"/>
+  <use xlink:href="#bolt" fill="#daff38" transform="translate(1113 270) rotate(-53.810139019598715) scale(-.7138 .7138)"/>
+</g>
+</g>
+</svg>

@@ -1,74 +1,114 @@
 <div align="center">
 
-<img src="pics/snipz.svg" width="620" alt="snipz 闪截">
+<img src="pics/cover.svg" width="100%" alt="snipz · 闪截">
 
-# snipz · 闪截
+### 轻若无物，快如闪电。
 
-**轻若无物，快如闪电。** 一次框选，完成标注、贴图或本地文字识别。
+**snipz 闪截**　Windows 10 / 11 x64 原生截图工具<br>
+标注、贴图、滚动长截图与本地文字识别
 
-Windows 10 / 11 x64 · 便携版仅 **342 KiB** · 免安装运行
+<a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1215.40319/snipz_26.1215.40319_win_setup_amd64.exe"><img src="pics/setup.svg" width="208" alt="下载安装版 · 425 KiB"></a> <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1215.40319/snipz_26.1215.40319_portable_x64.exe"><img src="pics/portable.svg" width="208" alt="下载便携版 · 342 KiB"></a>
 
-[下载最新版（便携版 / 安装包）](https://github.com/xiaowenxiao/snipz/releases/latest)
-
-[使用指南](docs/README.zh-CN.md) · [English](docs/README.en.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md)
+[最新版](https://github.com/xiaowenxiao/snipz/releases/latest) · [使用指南](docs/README.zh-CN.md) · [English](docs/README.en.md) · [反馈](https://github.com/xiaowenxiao/snipz/issues) · [MIT](LICENSE)
 
 </div>
 
-**便携版** 下载文件名含 `portable` 的 EXE 即可运行。**安装版** 选择含 `win_setup` 的 EXE，包含命令行工具。请先退出占用相同快捷键的截图软件。
+<p align="center">
+  <img src="pics/annotate.gif" width="100%" alt="标注演示：在周报图表中框出周五的数据，再从工具栏选择箭头指向它">
+</p>
 
-按 **F1** 框选，画个箭头，按 **Enter** 就能复制到剪贴板。要对照原图工作，按 **Ctrl+T** 把选区贴在屏幕上。想留一份文件，按 **Ctrl+S** 保存。全程无需打开其他编辑器。
+<p align="center">
+  <kbd>F1</kbd> 框选 → 标注 → <kbd>Enter</kbd> 复制 · <a href="pics/annotate.png">静态图</a>
+</p>
 
-![用矩形和箭头标出图表中的重点，选区下方是左对齐的工具栏和箭头属性栏](pics/annotate.png)
+## 框选之后
 
-## 为什么轻，快在哪里
+- **标出重点**　点工具图标直接画，点右下角小三角即可预览形状和四种箭头。
+- **贴在屏幕上**　按 <kbd>Ctrl</kbd> + <kbd>T</kbd>，切换窗口时仍能对照原图。滚轮缩放，双击关闭。
+- **截完整页**　按 <kbd>Ctrl</kbd> + <kbd>L</kbd>，手动滚动页面，snipz 自动拼接。
+- **提取表格**　按 <kbd>Ctrl</kbd> + <kbd>O</kbd> 在本机识别，再复制到电子表格或转成 Markdown。
+- **保存图片**　按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 另存。复制或保存失败时，选区仍在，可以重试。
 
-- **体积小**　核心用 C 和 x86-64 汇编编写，直接调用 Windows 原生接口。只用截图、标注和贴图时，无需下载 OCR 模型。
-- **截图响应快**　后台线程提前初始化图形设备。按下快捷键后，支持 DXGI 的屏幕可直接在 GPU 上合成截图画面，减少等待像素回传到内存的时间。DXGI 无法捕获的屏幕可回退到 GDI。
-- **空闲时少占资源**　主线程等待系统消息，无需循环轮询。文字识别由独立进程按需处理，关闭识别面板且没有待处理任务后，辅助进程空闲约 30 秒会自动退出。
+**需要改标注时**，单击即可移动或调整大小，双击文字继续输入。按住 <kbd>Ctrl</kbd> 还能在已有标注上叠加新标注。[查看全部快捷键 →](docs/README.zh-CN.md#默认快捷键)
 
-### 体积与内存实测
+## 同一块区域，三种遮盖效果
 
-| 项目 | 本机实测 |
-| --- | --- |
-| 便携版 / 安装包 | 342 KiB / 425 KiB，均不含可选 OCR 模型 |
-| 主进程内存（托盘空闲） | 专用工作集约 18.8 MiB，总工作集约 44.2 MiB |
-| 空闲 CPU 活动 | 连续观察 32 秒，每 4 秒采样一次，未观察到主进程 CPU 时间增长 |
+按 <kbd>Ctrl</kbd> + <kbd>7</kbd> 选择遮盖工具，拖出矩形。导出前，随时可以点回原来的矩形切换效果，位置和范围都会保留。
 
-实测版本为 v26.1215.40319。测试时在一台 Windows x64 电脑上运行主程序，使用 DXGI，关闭全局热键，无贴图、无 OCR 进程。总工作集已包含专用工作集，两项无需相加。实际占用会随屏幕分辨率、贴图数量和操作变化，表中数据不代表长截图或 OCR 的峰值。
+![同一示例邮箱的三种处理结果。马赛克将文字像素化，模糊将边缘柔化，智能擦除用周围底色填充。](pics/privacy.png)
 
-## 标注与二次编辑
+**马赛克**和**模糊**各有三档强度。**智能擦除**根据边缘颜色填充，适合纯色或渐变背景，复杂纹理可能留下痕迹。三种效果都在本机完成，选区 OCR 会跳过这些矩形。
 
-- **形状和箭头**　点击图标直接使用，点击右下角小三角展开预览。属性栏可切换矩形、椭圆、聚光灯和四种箭头样式。
-- **重新编辑**　单击已有标注可移动或调整大小，双击文字继续输入。置顶、置底固定在属性栏末尾。
-- **遮盖与擦除**　选中矩形可在马赛克、模糊和智能擦除之间切换。智能擦除根据周围像素填充，适合纯色或简单渐变背景。
+> [!IMPORTANT]
+> **先截长图，再遮盖。** 切换到长截图会重新抓取屏幕，原有标注和遮盖会消失。分享前请检查导出的图片，尤其是账号、密钥等敏感内容。
 
-![同一段示例文字经过马赛克、模糊和智能擦除后的效果](pics/privacy.png)
+## 轻量常驻
 
-## 常用操作
+| 便携版 | 安装包 | 空闲专用工作集 |
+| :---: | :---: | :---: |
+| **342 KiB** | **425 KiB** | **约 18.8 MiB** |
 
-| 快捷键 | 功能 |
-| --- | --- |
-| **F3** / **Shift+F3** | 贴出剪贴板中的图片或文字 / 隐藏或显示全部贴图 |
-| **Ctrl+L** | 滚动页面，自动拼接长截图 |
-| **Ctrl+O** / **Ctrl+Shift+C** | 识别选区文字和表格 / 直接复制识别结果 |
-| **Ctrl+Z** / **Ctrl+Y** | 撤销 / 重做 |
-| **Esc** | 结束当前编辑、取消选中或退出截图 |
+- **原生实现**　C 和 x86-64 汇编直接调用 Windows 接口。截图、标注、贴图无需安装 OCR 模型。
+- **快速捕获**　后台线程提前初始化图形设备。支持 DXGI 时在 GPU 上合成画面，无法捕获的屏幕可回退到 GDI。
+- **按需识别**　OCR 在独立进程中运行。关闭识别面板且没有待处理任务后，辅助进程空闲约 30 秒自动退出。
 
-OCR 模块可在首选项中安装。模型就绪后，识别在本机完成，选区 OCR 会跳过三种遮盖区域。切换长截图会重新抓取屏幕，已有标注和遮盖不会带入。
+<details>
+<summary><b>查看内存和 CPU 测试条件</b></summary>
 
-## 在线更新
+在一台 Windows x64 电脑上测试 [v26.1215.40319](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1215.40319)，使用 DXGI，开启托盘，关闭全局热键，无贴图和 OCR 进程。
 
-右键托盘图标选择 **检查更新**，或打开 **首选项 → 更新**。默认开启自动检查，启用托盘时启动约 1 分钟后检查一次，此后每 24 小时检查一次。后台检查只提示，不会自动安装。
+连续观察 32 秒，每 4 秒采样一次，未观察到主进程 CPU 时间增长。末次采样的总工作集约为 44.2 MiB，其中专用工作集约为 18.8 MiB。两项无需相加。实际占用随屏幕分辨率和操作变化，空闲值不代表长截图或 OCR 的峰值。
 
-- **安装版**　点击「立即更新」，程序从 [GitHub 正式版](https://github.com/xiaowenxiao/snipz/releases/latest) 下载安装包，核对同一版本的 SHA-256 后再安装并重启。请先保存贴图。
-- **便携版**　点击「前往下载」，下载新版 `portable_x64.exe`，退出后替换原文件。
-- **命令行**　安装版可运行 `snipz.com update --json` 检查版本，或用 `snipz.com update --install` 安装新版。
+</details>
 
-从旧品牌版本迁移时，请先退出旧版，在本页下载并安装一次 snipz，之后即可在应用内检查更新。请勿同时启动两个版本，以免快捷键冲突。
+## 安装与更新
 
-## 构建与测试
+- **日常使用选安装版**，包含命令行工具、开机启动选项和 OCR 模块管理。
+- **临时使用选便携版**，下载 EXE 即可运行。
 
-安装 [w64devkit](https://github.com/skeeto/w64devkit)，将其 `bin` 目录加入 PATH，在仓库根目录运行：
+首页按钮对应 [v26.1215.40319](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1215.40319)。两种版本均不含模型，当前 EXE 未做 Windows 数字签名。可从同一发布页下载 `SHA256SUMS.txt` 核对文件。
+
+<details>
+<summary><b>怎么安装 OCR？截图会上传吗？</b></summary>
+
+安装版打开「首选项 → 文字识别」，按需选择 Tiny、Small 或 Medium。首次下载需要联网。模型就绪后在本机识别，无需上传截图。[OCR 模块来源与许可](THIRD_PARTY_NOTICES.md)
+
+</details>
+
+<details>
+<summary><b>怎么检查更新？旧版怎么迁移？</b></summary>
+
+右键托盘图标选择「检查更新」，也可以打开「首选项 → 更新」。默认开启自动检查。启用托盘时，启动约 1 分钟后检查，此后每 24 小时检查一次，只提示，不自动安装。
+
+- 安装版点击「立即更新」，下载并核对 SHA-256 后安装和重启。重启前请保存贴图。
+- 便携版点击「前往下载」，退出后替换原文件。
+- 从旧品牌迁移时，请先备份配置与 OCR 文件，退出旧版并关闭其开机启动，再按[迁移说明](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1215.40319)手动安装一次，避免热键冲突。
+
+</details>
+
+<details>
+<summary><b>如何使用命令行？</b></summary>
+
+在安装目录打开 PowerShell，运行以下命令查看帮助、启动截图或查询版本。
+
+```powershell
+.\snipz.com --help
+.\snipz.com capture
+.\snipz.com update --json
+```
+
+需要安装检测到的新版时，运行 `.\snipz.com update --install`。
+
+</details>
+
+## 参与开发
+
+欢迎[提交问题](https://github.com/xiaowenxiao/snipz/issues/new/choose)或[发起 Pull Request](https://github.com/xiaowenxiao/snipz/compare)。反馈显示问题时，请附上 Windows 版本、显示器缩放比例和复现步骤。分享截图前请先遮盖个人信息。
+
+<details>
+<summary><b>从源码构建、测试和打包</b></summary>
+
+安装 [w64devkit](https://github.com/skeeto/w64devkit)，将其 `bin` 目录加入 PATH，在仓库根目录运行以下命令。
 
 ```powershell
 .\build.bat
@@ -76,14 +116,20 @@ powershell.exe -NoProfile -File .\qa\run.ps1
 .\pack.bat
 ```
 
-便携版 `snipz.exe`、命令行工具 `snipz.com` 和安装包 `snipz_win_setup_amd64.exe` 输出到 `build/`。测试使用合成数据，示例图输出到 `build/qa/`。
+- **构建**　主程序 `snipz.exe`、命令行工具 `snipz.com` 和安装包 `snipz_win_setup_amd64.exe` 输出到 `build/`。
+- **测试**　使用合成数据，示例图位于 `build/qa/`。首页动图用程序的绘制代码生成，鼠标轨迹为演示模拟。
+- **发布**　使用 `vYY.MMDD.SSSSS` 标签。将 `build/release/v<版本号>/` 中的两个 EXE、`LICENSE.txt` 和 `SHA256SUMS.txt` 上传到草稿，核对后发布为最新正式版。同步更新首页下载链接与体积。
 
-运行 `pack.bat` 后，可在 `build/release/v<版本号>/` 找到两个带版本号的 EXE、MIT 许可和 SHA-256 校验文件。发布时使用 `vYY.MMDD.SSSSS` 标签，先将版本化的两个 EXE、`LICENSE.txt` 和 `SHA256SUMS.txt` 上传至草稿，再发布为最新正式版。
+</details>
 
-## 项目来源与许可
+## 来源与许可
 
-**snipz** 由 [xiaowenxiao](https://github.com/xiaowenxiao) 独立维护，基于 [MrTangLuyao/sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/v1.5.2) 开发。感谢 LouieTang 和原项目贡献者在原生截图、贴图与渲染方面的工作。
+snipz 由 [xiaowenxiao](https://github.com/xiaowenxiao) 独立维护，基于 [MrTangLuyao/sniplite v1.5.2](https://github.com/MrTangLuyao/sniplite/tree/v1.5.2) 开发。感谢 LouieTang 和原项目贡献者在截图、贴图与原生渲染方面的工作。
 
-本分支扩展了矩形隐私处理、标注二次编辑、箭头样式、工具栏交互和 OCR 设置。两个项目独立发布，使用不同的安装目录与配置文件。问题请提交到 [snipz Issues](https://github.com/xiaowenxiao/snipz/issues)。
+本分支扩展了矩形遮盖、标注二次编辑、箭头样式、工具栏交互和 OCR 设置。主程序、命令行工具与安装包均内嵌 [MIT 许可及版权声明](LICENSE)。[上游 OCR 基础模块](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)中的模型和运行库遵循[各自的许可条款](THIRD_PARTY_NOTICES.md)。
 
-主程序、命令行工具和安装包均内嵌 [MIT 许可及版权声明](LICENSE)，可在首选项的「关于」页查看。可选 OCR 基础模块从[上游发布页](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2) 下载，模型与运行库遵循[各自的许可条款](THIRD_PARTY_NOTICES.md)。
+---
+
+<p align="center">
+  <a href="docs/README.zh-CN.md">简体中文</a> · <a href="docs/README.zh-TW.md">繁體中文</a> · <a href="docs/README.en.md">English</a> · <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.ko.md">한국어</a> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.es.md">Español</a>
+</p>

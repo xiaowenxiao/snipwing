@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="44" viewBox="0 0 208 44">
+  <rect width="208" height="44" rx="10" fill="#daff38"/>
+  <g fill="#101318" font-family="system-ui,Segoe UI,Microsoft YaHei,sans-serif">
+    <path d="M23 13v12m-5-5 5 5 5-5m-13 6v4h16v-4" stroke="#101318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="43" y="27" font-size="15" font-weight="650">下载安装版</text>
+    <path d="M132 14v16" stroke="#101318" opacity=".25"/>
+    <text x="162" y="26.5" font-size="12.5" font-weight="500" text-anchor="middle">425 KiB</text>
+  </g>
+</svg>
