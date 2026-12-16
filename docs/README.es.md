@@ -24,13 +24,11 @@ Instala el módulo OCR opcional en Ajustes. El reconocimiento se realiza en tu e
 | **Shift+F1** | Captura rápida: la pantalla donde está el ratón, directamente a un archivo (la carpeta se elige en los ajustes) |
 | **F3** | Fijar en pantalla la imagen o el texto copiado |
 | **Shift+F3** | Ocultar / mostrar todas las imágenes fijadas |
-| **F4** | Capturar y leer el texto (con el módulo de reconocimiento de texto) |
-| **Shift+F4** | Capturar y copiar el texto |
 | **Enter** | Copiar la captura |
 | **Ctrl+S** | Guardar la captura |
 | **Ctrl+T** | Fijar la captura en pantalla |
 | **Clic central** | Fijar la captura en pantalla |
-| **Ctrl+O** | Reconocer el texto de la selección |
+| **Shift+C** | Reconocer el texto de la selección |
 | **Ctrl+Shift+C** | Copiar el texto de la selección |
 | **Ctrl+L** | Captura con desplazamiento: desplaza y se une sola |
 | **Esc** | Finalizar la edición, deseleccionar o salir de la captura |

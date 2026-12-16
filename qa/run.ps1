@@ -32,9 +32,13 @@ $hook = '    if(op==OP_PANEL){sent_count++;return true;} if(op==OP_HIDE){hidden_
 $ocr = $ocr.Replace('static bool job_send(', 'int sent_count,hidden_count; static bool job_send(').Replace('    Wire wire = {op,', $hook)
 if (!$ocr.Contains('sent_count++')) { throw 'Update OCR test hook' }
 [IO.File]::WriteAllText("$PWD\build\qa\qa_ocr.c", $ocr, $utf8)
+# Exercise the real keyboard dispatcher without starting the tray or taking system hotkeys.
+$main = [IO.File]::ReadAllText("$PWD\src\main.c")
+$main += "`nvoid qa_set_config(const Config *cfg) { D.cfg = *cfg; }`n"
+[IO.File]::WriteAllText("$PWD\build\qa\qa_main.c", $main, $utf8)
 cmd.exe /d /c qa\link.bat
 if ($LASTEXITCODE) { throw 'Overlay test compile failed' }
 $p = Start-Process -FilePath "$PWD\build\qa\interaction-test.exe" -WorkingDirectory $PWD.Path -PassThru -WindowStyle Hidden
 if (!$p.WaitForExit(30000)) { Stop-Process -Id $p.Id; throw 'Overlay test timed out' }
 if ($p.ExitCode -ne 0) { throw "Overlay regression $($p.ExitCode), see qa/overlay-test.c and qa/qa_scroll.c" }
-'PASS: editing, recovery, OCR submission, settings, DPI, toolbar layout and hit tests'
+'PASS: editing, recovery, OCR shortcuts and submission, settings, DPI, toolbar layout and hit tests'

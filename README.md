@@ -26,7 +26,7 @@
 - **标出重点**　点工具图标直接画，点右下角小三角即可预览形状和四种箭头。
 - **贴在屏幕上**　按 <kbd>Ctrl</kbd> + <kbd>T</kbd>，切换窗口时仍能对照原图。滚轮缩放，双击关闭。
 - **截完整页**　按 <kbd>Ctrl</kbd> + <kbd>L</kbd>，手动滚动页面，snipz 自动拼接。
-- **提取表格**　按 <kbd>Ctrl</kbd> + <kbd>O</kbd> 在本机识别，再复制到电子表格或转成 Markdown。
+- **提取文字和表格**　框选后或选中贴图时，按 <kbd>Shift</kbd> + <kbd>C</kbd> 查看识别结果，按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> 直接复制文字。表格可复制到电子表格或转成 Markdown。
 - **保存图片**　按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 另存。复制或保存失败时，选区仍在，可以重试。
 
 **需要改标注时**，单击即可移动或调整大小，双击文字继续输入。按住 <kbd>Ctrl</kbd> 还能在已有标注上叠加新标注。[查看全部快捷键 →](docs/README.zh-CN.md#默认快捷键)

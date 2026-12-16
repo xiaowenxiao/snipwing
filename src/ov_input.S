@@ -1124,6 +1124,18 @@ FUNC on_key
         call text_paste
         jmp .Lky_refresh
 .Lky_keys:
+        mov ecx, ebx
+        mov rdx, rsi
+        xor r8d, r8d
+        call local_ocr_key
+        test eax, eax
+        js .Lky_ret
+        jz 1f
+        cmp eax, 1
+        je .Lky_ocr
+        mov ecx, ACT_OCR
+        jmp .Lky_finish
+1:
         cmp ebx, W_VK_ESCAPE
         je .Lky_cancel
         cmp ebx, W_VK_RETURN
@@ -1141,17 +1153,14 @@ FUNC on_key
         jz .Lky_plain
         cmp ebx, K_C
         jne .Lky_notc
-        test r12d, r12d                 /* Ctrl+Shift+C: the text, not the picture */
-        jz .Lky_copy
-        mov ecx, ACT_OCR
-        jmp .Lky_finish
+        test r12d, r12d
+        jnz .Lky_ret
+        jmp .Lky_copy
 .Lky_notc:
         cmp ebx, K_S
         je .Lky_save
         cmp ebx, K_T
         je .Lky_pin
-        cmp ebx, K_O
-        je .Lky_ocr
         cmp ebx, K_L
         je .Lky_long
         cmp ebx, K_Z
@@ -1205,7 +1214,9 @@ FUNC on_key
         jne .Lky_ret
 1:      mov ebx, eax
         jmp .Lky_arrow
-.Lky_color:                             /* C while choosing: copy the color under the cursor */
+.Lky_color:                             /* plain C only */
+        test r12d, r12d
+        jnz .Lky_ret
         cmp dword ptr [rip + O + OV_PHASE], PH_SELECT
         jne .Lky_ret
         add rsp, 56

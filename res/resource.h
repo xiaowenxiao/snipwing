@@ -35,12 +35,20 @@
 #define IDC_HK_LABEL1 137
 #define IDC_HK_LABEL2 138
 #define IDC_HK_LABEL3 139
-#define IDC_TAGLINE 146
-#define IDC_LICENSE 147
+#define IDC_TAGLINE 250
+#define IDC_LICENSE 251
 #define IDC_HK_LABEL4 148
 #define IDC_HK_LABEL5 149
 
 /* explicit per-row ids (resource scripts cannot do arithmetic reliably) */
+#define IDC_HK_GLOBAL 246
+#define IDC_HK_LOCAL 247
+#define IDC_HK_LABEL7 248
+#define IDC_HK_LABEL8 249
+#define IDC_HK_FIELD7 146
+#define IDC_HK_FIELD8 147
+#define IDC_HK_CLEAR7 156
+#define IDC_HK_CLEAR8 157
 #define IDC_HK_FIELD1 140
 #define IDC_HK_FIELD2 141
 #define IDC_HK_FIELD3 142

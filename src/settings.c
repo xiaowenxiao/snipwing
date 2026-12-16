@@ -170,14 +170,6 @@ static bool ok_without_modifier(UINT vk)
            (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9);
 }
 
-static UINT held_mods(void)
-{
-    UINT m = 0;
-    if (GetKeyState(VK_CONTROL) < 0) m |= MOD_CONTROL;
-    if (GetKeyState(VK_MENU) < 0) m |= MOD_ALT;
-    if (GetKeyState(VK_SHIFT) < 0) m |= MOD_SHIFT;
-    return m;
-}
 
 static void hk_notify(HWND h, int code)
 {
@@ -461,9 +453,26 @@ static bool pick_path(HWND owner, WCHAR *out, int cap, bool program)
     return ok;
 }
 
+static bool hotkey_conflict(int hk, UINT mod, UINT vk)
+{
+    if (!vk || (vk == S.cfg.vk[hk] && mod == S.cfg.mod[hk]))
+        return false;
+    for (int i = 1; i < HK_ALL_COUNT; i++)
+        if (i != hk && vk == S.cfg.vk[i] && mod == S.cfg.mod[i])
+            return true;
+    if (hk < HK_LOCAL_OCR)
+        return false;
+    /* Print Screen is recorded on key-up. The others are fixed editor controls. */
+    if (vk == VK_SNAPSHOT || vk == VK_ESCAPE || vk == VK_RETURN || vk == VK_BACK ||
+        vk == VK_DELETE || (vk >= VK_LEFT && vk <= VK_DOWN))
+        return true;
+    return mod == MOD_CONTROL && (vk == 'C' || vk == 'S' || vk == 'T' || vk == 'L' ||
+           vk == 'Z' || vk == 'Y' || vk == 'A' || (vk >= '1' && vk <= '9'));
+}
+
 static void show_hotkeys(void)
 {
-    for (int id = 1; id < HK_COUNT; id++)
+    for (int id = 1; id < HK_ALL_COUNT; id++)
         SendDlgItemMessageW(S.page[PG_HOTKEYS], IDC_HK_FIELD1 + id - 1, HKM_SETKEY, S.cfg.mod[id], S.cfg.vk[id]);
 }
 
@@ -734,8 +743,8 @@ static const Shortcut kShortcuts[] = {
     {0, S_SC_COPY, NULL, S_K_ENTER_DBL, 0},
     {0, S_SC_SAVE, L"Ctrl+S", 0, 0},
     {0, S_SC_PIN, L"Ctrl+T", 0, 0},
-    {0, S_SC_OCR, L"Ctrl+O", 0, 0},
-    {0, S_PM_OCR, L"Ctrl+Shift+C", 0, 0},
+    {0, S_SC_OCR, NULL, 0, HK_LOCAL_OCR},
+    {0, S_PM_OCR, NULL, 0, HK_LOCAL_COPY},
     {0, S_SC_LONG, L"Ctrl+L", 0, 0},
     {0, S_SC_UNDO, L"Ctrl+Z", 0, 0},
     {0, S_SC_CANCEL, L"Esc", 0, 0},
@@ -1143,19 +1152,25 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         }
         return;
     }
-    if (id >= IDC_HK_FIELD1 && id <= IDC_HK_FIELD6) {
+    if (id >= IDC_HK_FIELD1 && id <= IDC_HK_FIELD8) {
         int hk = id - IDC_HK_FIELD1 + 1;
         if (code == HKN_BEGIN) {
             daemon_cmd(L"_hotkeys", L"off"); /* let our own hotkeys reach the field */
         } else if (code == HKN_DONE) {
             HkField *f = (HkField *)GetWindowLongPtrW(ctl, GWLP_USERDATA);
+            if (hotkey_conflict(hk, f->mod, f->vk)) {
+                show_hotkeys();
+                daemon_cmd(L"_reload", NULL);
+                MessageBoxW(S.dlg, T(H_CONFLICT), T(SETTINGS_TITLE), MB_OK | MB_ICONWARNING);
+                return;
+            }
             S.cfg.mod[hk] = f->mod;
             S.cfg.vk[hk] = f->vk;
             apply();
         }
         return;
     }
-    if (id >= IDC_HK_CLEAR1 && id <= IDC_HK_CLEAR6) {
+    if (id >= IDC_HK_CLEAR1 && id <= IDC_HK_CLEAR8) {
         int hk = id - IDC_HK_CLEAR1 + 1;
         S.cfg.mod[hk] = S.cfg.vk[hk] = 0;
         show_hotkeys();
@@ -1341,7 +1356,7 @@ static INT_PTR CALLBACK page_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
     case WM_DRAWITEM: {
         const DRAWITEMSTRUCT *di = (const DRAWITEMSTRUCT *)lp;
         int id = (int)di->CtlID, kind = RI_NONE;
-        if (id >= IDC_HK_CLEAR1 && id <= IDC_HK_CLEAR6)
+        if (id >= IDC_HK_CLEAR1 && id <= IDC_HK_CLEAR8)
             kind = RI_CLEAR;
         else if (id >= IDC_HK_STATE1 && id <= IDC_HK_STATE6) {
             int hk = id - IDC_HK_STATE1 + 1;
@@ -1352,8 +1367,9 @@ static INT_PTR CALLBACK page_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         return TRUE;
     }
     case WM_CTLCOLORSTATIC:
-        if (GetDlgCtrlID((HWND)lp) == IDC_HINT) { /* secondary text in gray */
-            SetTextColor((HDC)wp, GetSysColor(COLOR_GRAYTEXT));
+        if (GetDlgCtrlID((HWND)lp) == IDC_HINT || GetDlgCtrlID((HWND)lp) == IDC_HK_GLOBAL ||
+            GetDlgCtrlID((HWND)lp) == IDC_HK_LOCAL) {
+            SetTextColor((HDC)wp, GetSysColor(GetDlgCtrlID((HWND)lp) == IDC_HINT ? COLOR_GRAYTEXT : COLOR_HOTLIGHT));
             SetBkMode((HDC)wp, TRANSPARENT);
             return (INT_PTR)GetStockObject(NULL_BRUSH);
         }
@@ -1407,9 +1423,12 @@ static const struct {
     {PG_HOTKEYS, IDC_HK_LABEL2, S_H_QUICK},
     {PG_HOTKEYS, IDC_HK_LABEL3, S_H_PIN},
     {PG_HOTKEYS, IDC_HK_LABEL4, S_H_TOGGLE},
-    {PG_HOTKEYS, IDC_HK_LABEL5, S_H_OCR},
-    {PG_HOTKEYS, IDC_HK_LABEL6, S_H_OCRCOPY},
-    {PG_HOTKEYS, IDC_HINT, S_H_HINT},
+    {PG_HOTKEYS, IDC_HK_LABEL5, S_H_GLOBAL_OCR},
+    {PG_HOTKEYS, IDC_HK_LABEL6, S_H_GLOBAL_COPY},
+    {PG_HOTKEYS, IDC_HK_LABEL7, S_H_OCR},
+    {PG_HOTKEYS, IDC_HK_LABEL8, S_H_OCRCOPY},
+    {PG_HOTKEYS, IDC_HK_GLOBAL, S_H_GLOBAL},
+    {PG_HOTKEYS, IDC_HK_LOCAL, S_H_LOCAL},
     {PG_HOTKEYS, IDC_HK_FULLSCREEN, S_H_FULLSCREEN},
     {PG_HOTKEYS, IDC_HK_APPS_LABEL, S_H_APPS},
     {PG_HOTKEYS, IDC_HK_APPS, S_H_APPS_BTN},

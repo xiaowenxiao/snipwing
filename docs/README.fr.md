@@ -24,13 +24,11 @@ Installez le module OCR dans les préférences. La reconnaissance se fait sur vo
 | **Shift+F1** | Capture rapide : l'écran où se trouve la souris, directement dans un fichier (dossier à choisir dans les préférences) |
 | **F3** | Épingler à l'écran l'image ou le texte copié |
 | **Shift+F3** | Masquer / afficher toutes les épingles |
-| **F4** | Capturer et lire le texte (avec le module de reconnaissance de texte) |
-| **Shift+F4** | Capturer et copier le texte |
 | **Enter** | Copier la capture |
 | **Ctrl+S** | Enregistrer la capture |
 | **Ctrl+T** | Épingler la capture à l'écran |
 | **Clic du milieu** | Épingler la capture à l'écran |
-| **Ctrl+O** | Reconnaître le texte de la sélection |
+| **Shift+C** | Reconnaître le texte de la sélection |
 | **Ctrl+Shift+C** | Copier le texte de la sélection |
 | **Ctrl+L** | Capture défilante : faites défiler, elle s'assemble |
 | **Esc** | Terminer la modification, désélectionner ou quitter la capture |

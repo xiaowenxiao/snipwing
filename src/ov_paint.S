@@ -917,6 +917,10 @@ ENDF
  * the text is the run's first one plus the id's place in the run. Clobbers rcx. */
 FUNC tip_text
         ENDPROLOG
+        cmp ecx, B_OCR
+        je ocr_tip
+        cmp ecx, B_OCRCOPY
+        je ocr_tip
         cmp ecx, B_MORE
         jne 9f
         mov rax, qword ptr [rip + g_tr]

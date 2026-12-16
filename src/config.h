@@ -2,13 +2,14 @@
 #pragma once
 #include "common.h"
 
-/* the last two are for text: taken from the system only while the text recognition module is there */
-enum { HK_CAPTURE = 1, HK_QUICK, HK_PIN, HK_TOGGLE, HK_OCR, HK_OCRCOPY, HK_COUNT };
+/* HK_COUNT bounds the global registration and IPC loops. Local keys live only in Config. */
+enum { HK_CAPTURE = 1, HK_QUICK, HK_PIN, HK_TOGGLE, HK_OCR, HK_OCRCOPY, HK_COUNT,
+       HK_LOCAL_OCR = HK_COUNT, HK_LOCAL_COPY, HK_ALL_COUNT };
 enum { THEME_AUTO, THEME_LIGHT, THEME_DARK }; /* the capture's bars: as Windows is set, or always one */
 enum { NAME_COUNT = 7, NAME_CAP = 32 };       /* the file names to choose from; room for the longest, with its 0 */
 
 typedef struct {
-    UINT mod[HK_COUNT], vk[HK_COUNT]; /* index HK_*; vk 0 = no hotkey */
+    UINT mod[HK_ALL_COUNT], vk[HK_ALL_COUNT]; /* index HK_*; vk 0 = no hotkey */
     bool gdi;                         /* GDI capture instead of DXGI */
     bool tray;                        /* show the notification-area icon */
     bool pin_top;                     /* every pin stays above other windows */
@@ -29,7 +30,10 @@ typedef struct {
     WCHAR block_apps[256];            /* no hotkeys while a program of these is in front: file names, | between them */
 } Config;
 
-void config_defaults(Config *c);             /* Snipaste-compatible: F1 / F3 / Shift+F3; Shift+F1 quick; for text F4 / Shift+F4 */
+void config_defaults(Config *c);
+UINT held_mods(void);
+/* 0 unrelated, -1 consume without action, 1 panel, 2 copy. */
+int local_ocr_key(UINT vk, LPARAM lp, bool pin);
 bool config_load(Config *c);                 /* defaults + snipz.ini if present */
 bool config_save(const Config *c);
 void config_set_pin_top(bool on);            /* that one setting, changed from a pin's menu: into the file */

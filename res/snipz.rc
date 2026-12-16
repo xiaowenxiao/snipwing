@@ -77,34 +77,41 @@ IDD_PAGE_HOTKEYS DIALOGEX 0, 0, 220, 178
 STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
-    LTEXT           "", IDC_HK_LABEL1, 8, 10, 72, 10
-    CONTROL         "", IDC_HK_FIELD1, "snipz.hotkey", WS_TABSTOP, 82, 7, 100, 14
-    CONTROL         "", IDC_HK_CLEAR1, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 8, 12, 12
-    CONTROL         "", IDC_HK_STATE1, "Static", SS_OWNERDRAW, 201, 8, 12, 12
-    LTEXT           "", IDC_HK_LABEL2, 8, 27, 72, 10
-    CONTROL         "", IDC_HK_FIELD2, "snipz.hotkey", WS_TABSTOP, 82, 24, 100, 14
-    CONTROL         "", IDC_HK_CLEAR2, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 25, 12, 12
-    CONTROL         "", IDC_HK_STATE2, "Static", SS_OWNERDRAW, 201, 25, 12, 12
-    LTEXT           "", IDC_HK_LABEL3, 8, 44, 72, 10
-    CONTROL         "", IDC_HK_FIELD3, "snipz.hotkey", WS_TABSTOP, 82, 41, 100, 14
-    CONTROL         "", IDC_HK_CLEAR3, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 42, 12, 12
-    CONTROL         "", IDC_HK_STATE3, "Static", SS_OWNERDRAW, 201, 42, 12, 12
-    LTEXT           "", IDC_HK_LABEL4, 8, 61, 72, 10
-    CONTROL         "", IDC_HK_FIELD4, "snipz.hotkey", WS_TABSTOP, 82, 58, 100, 14
-    CONTROL         "", IDC_HK_CLEAR4, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 59, 12, 12
-    CONTROL         "", IDC_HK_STATE4, "Static", SS_OWNERDRAW, 201, 59, 12, 12
-    LTEXT           "", IDC_HK_LABEL5, 8, 78, 72, 10
-    CONTROL         "", IDC_HK_FIELD5, "snipz.hotkey", WS_TABSTOP, 82, 75, 100, 14
-    CONTROL         "", IDC_HK_CLEAR5, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 76, 12, 12
-    CONTROL         "", IDC_HK_STATE5, "Static", SS_OWNERDRAW, 201, 76, 12, 12
-    LTEXT           "", IDC_HK_LABEL6, 8, 95, 72, 10
-    CONTROL         "", IDC_HK_FIELD6, "snipz.hotkey", WS_TABSTOP, 82, 92, 100, 14
-    CONTROL         "", IDC_HK_CLEAR6, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 93, 12, 12
-    CONTROL         "", IDC_HK_STATE6, "Static", SS_OWNERDRAW, 201, 93, 12, 12
-    LTEXT           "", IDC_HINT, 8, 110, 204, 17
-    AUTOCHECKBOX    "", IDC_HK_FULLSCREEN, 8, 130, 204, 12, WS_TABSTOP
-    LTEXT           "", IDC_HK_APPS_LABEL, 8, 148, 140, 10
-    PUSHBUTTON      "", IDC_HK_APPS, 152, 145, 60, 15
+    LTEXT           "", IDC_HK_GLOBAL, 8, 1, 204, 10
+    LTEXT           "", IDC_HK_LABEL1, 8, 14, 72, 10
+    CONTROL         "", IDC_HK_FIELD1, "snipz.hotkey", WS_TABSTOP, 82, 12, 100, 13
+    CONTROL         "", IDC_HK_CLEAR1, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 12, 12, 12
+    CONTROL         "", IDC_HK_STATE1, "Static", SS_OWNERDRAW, 201, 12, 12, 12
+    LTEXT           "", IDC_HK_LABEL2, 8, 28, 72, 10
+    CONTROL         "", IDC_HK_FIELD2, "snipz.hotkey", WS_TABSTOP, 82, 26, 100, 13
+    CONTROL         "", IDC_HK_CLEAR2, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 26, 12, 12
+    CONTROL         "", IDC_HK_STATE2, "Static", SS_OWNERDRAW, 201, 26, 12, 12
+    LTEXT           "", IDC_HK_LABEL3, 8, 42, 72, 10
+    CONTROL         "", IDC_HK_FIELD3, "snipz.hotkey", WS_TABSTOP, 82, 40, 100, 13
+    CONTROL         "", IDC_HK_CLEAR3, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 40, 12, 12
+    CONTROL         "", IDC_HK_STATE3, "Static", SS_OWNERDRAW, 201, 40, 12, 12
+    LTEXT           "", IDC_HK_LABEL4, 8, 56, 72, 10
+    CONTROL         "", IDC_HK_FIELD4, "snipz.hotkey", WS_TABSTOP, 82, 54, 100, 13
+    CONTROL         "", IDC_HK_CLEAR4, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 54, 12, 12
+    CONTROL         "", IDC_HK_STATE4, "Static", SS_OWNERDRAW, 201, 54, 12, 12
+    LTEXT           "", IDC_HK_LABEL5, 8, 70, 72, 10
+    CONTROL         "", IDC_HK_FIELD5, "snipz.hotkey", WS_TABSTOP, 82, 68, 100, 13
+    CONTROL         "", IDC_HK_CLEAR5, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 68, 12, 12
+    CONTROL         "", IDC_HK_STATE5, "Static", SS_OWNERDRAW, 201, 68, 12, 12
+    LTEXT           "", IDC_HK_LABEL6, 8, 84, 72, 10
+    CONTROL         "", IDC_HK_FIELD6, "snipz.hotkey", WS_TABSTOP, 82, 82, 100, 13
+    CONTROL         "", IDC_HK_CLEAR6, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 82, 12, 12
+    CONTROL         "", IDC_HK_STATE6, "Static", SS_OWNERDRAW, 201, 82, 12, 12
+    LTEXT           "", IDC_HK_LOCAL, 8, 97, 204, 10
+    LTEXT           "", IDC_HK_LABEL7, 8, 110, 72, 10
+    CONTROL         "", IDC_HK_FIELD7, "snipz.hotkey", WS_TABSTOP, 82, 108, 100, 13
+    CONTROL         "", IDC_HK_CLEAR7, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 108, 12, 12
+    LTEXT           "", IDC_HK_LABEL8, 8, 124, 72, 10
+    CONTROL         "", IDC_HK_FIELD8, "snipz.hotkey", WS_TABSTOP, 82, 122, 100, 13
+    CONTROL         "", IDC_HK_CLEAR8, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 122, 12, 12
+    AUTOCHECKBOX    "", IDC_HK_FULLSCREEN, 8, 136, 204, 11, WS_TABSTOP
+    LTEXT           "", IDC_HK_APPS_LABEL, 8, 150, 140, 10
+    PUSHBUTTON      "", IDC_HK_APPS, 152, 148, 60, 13
     PUSHBUTTON      "", IDC_BUILTIN, 8, 163, 60, 15
     PUSHBUTTON      "", IDC_DEFAULTS, 152, 163, 60, 15
 END

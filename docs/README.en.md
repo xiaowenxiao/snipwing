@@ -24,13 +24,11 @@ Install the optional OCR module in Settings. Once the models are installed, reco
 | **Shift+F1** | Quick capture: the screen under the mouse straight into a file (the folder is set in Settings) |
 | **F3** | Pin the copied image or text to the screen |
 | **Shift+F3** | Hide / show all pins |
-| **F4** | Capture and read the text (with the text recognition module) |
-| **Shift+F4** | Capture and copy the text |
 | **Enter** | Copy the capture |
 | **Ctrl+S** | Save the capture |
 | **Ctrl+T** | Pin the capture to the screen |
 | **Middle click** | Pin the capture to the screen |
-| **Ctrl+O** | Recognize the text of the selection |
+| **Shift+C** | Recognize the text of the selection |
 | **Ctrl+Shift+C** | Copy the text of the selection |
 | **Ctrl+L** | Long screenshot: scroll, and it is stitched |
 | **Esc** | Finish editing, deselect or leave capture |

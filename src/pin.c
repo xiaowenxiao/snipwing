@@ -404,11 +404,23 @@ static LRESULT CALLBACK pin_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         }
         return 0;
     }
+    case WM_SYSKEYDOWN:
     case WM_KEYDOWN: {
+        int action = local_ocr_key((UINT)wp, lp, true);
+        if (action) {
+            if (action > 0 && !p->drag && GetFocus() == h) {
+                RECT wr;
+                GetWindowRect(h, &wr);
+                ocr_picture(p->img.px, p->img.w, p->img.h, wr, action == 1 ? h : NULL);
+            }
+            return 0;
+        }
+        if (m == WM_SYSKEYDOWN)
+            return DefWindowProcW(h, m, wp, lp);
         bool ctrl = GetKeyState(VK_CONTROL) < 0;
         if (wp == VK_ESCAPE)
             DestroyWindow(h);
-        else if (ctrl && wp == 'C')
+        else if (ctrl && GetKeyState(VK_SHIFT) >= 0 && wp == 'C')
             pin_copy(p);
         else if (ctrl && wp == 'S')
             pin_save(p);

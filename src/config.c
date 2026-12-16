@@ -153,8 +153,8 @@ void config_defaults(Config *c)
     hotkey_parse(L"Shift+F1", &c->mod[HK_QUICK], &c->vk[HK_QUICK]);
     hotkey_parse(L"F3", &c->mod[HK_PIN], &c->vk[HK_PIN]);
     hotkey_parse(L"Shift+F3", &c->mod[HK_TOGGLE], &c->vk[HK_TOGGLE]);
-    hotkey_parse(L"F4", &c->mod[HK_OCR], &c->vk[HK_OCR]);
-    hotkey_parse(L"Shift+F4", &c->mod[HK_OCRCOPY], &c->vk[HK_OCRCOPY]);
+    hotkey_parse(L"Shift+C", &c->mod[HK_LOCAL_OCR], &c->vk[HK_LOCAL_OCR]);
+    hotkey_parse(L"Ctrl+Shift+C", &c->mod[HK_LOCAL_COPY], &c->vk[HK_LOCAL_COPY]);
     c->tray = true;
     c->pin_top = true;
     c->pin_text = true;
@@ -177,8 +177,20 @@ int config_ocr_profile(void)
     return path[0] ? read_ocr_profile(path) : OCR_TINY;
 }
 
-static const WCHAR *kHkKeys[HK_COUNT] = {NULL,           L"hotkey",     L"quick_hotkey",   L"pin_hotkey",
-                                         L"toggle_hotkey", L"ocr_hotkey", L"ocr_copy_hotkey"};
+/* Legacy ocr_hotkey / ocr_copy_hotkey were always global. Require an explicit opt-in. */
+static const WCHAR *kHkKeys[HK_ALL_COUNT] = {
+    NULL, L"hotkey", L"quick_hotkey", L"pin_hotkey", L"toggle_hotkey",
+    L"global_ocr_hotkey", L"global_ocr_copy_hotkey", L"local_ocr_hotkey", L"local_ocr_copy_hotkey"
+};
+
+UINT held_mods(void)
+{
+    UINT m = 0;
+    if (GetKeyState(VK_CONTROL) < 0) m |= MOD_CONTROL;
+    if (GetKeyState(VK_MENU) < 0) m |= MOD_ALT;
+    if (GetKeyState(VK_SHIFT) < 0) m |= MOD_SHIFT;
+    return m;
+}
 static const WCHAR *kThemes[] = {L"auto", L"light", L"dark"}; /* by THEME_* */
 static const WCHAR *kDetects[] = {L"controls", L"windows", L"elements"}; /* by DETECT_* */
 /* the file names: two or more of y M d H m s in a row stand for that part of the time */
@@ -271,7 +283,7 @@ bool config_load(Config *c)
     if (!path[0] || GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
         return false;
     WCHAR v[64];
-    for (int id = 1; id < HK_COUNT; id++) {
+    for (int id = 1; id < HK_ALL_COUNT; id++) {
         UINT mod, vk;
         GetPrivateProfileStringW(L"snipz", kHkKeys[id], L"\x1F", v, COUNTOF(v), path);
         if (v[0] != 0x1F && hotkey_parse(v, &mod, &vk)) { /* a bad value keeps the default */
@@ -334,7 +346,7 @@ static bool config_write(const WCHAR *path, const Config *c, const AnnotationSet
     str_add(&s, T(INI_2));
     str_add(&s, T(INI_3));
     str_add(&s, L"[snipz]\r\n");
-    for (int id = 1; id < HK_COUNT; id++) {
+    for (int id = 1; id < HK_ALL_COUNT; id++) {
         WCHAR k[40];
         hotkey_format(c->mod[id], c->vk[id], k);
         str_addf(&s, L"%s=%s\r\n", kHkKeys[id], k);

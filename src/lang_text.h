@@ -642,14 +642,14 @@ X(H_TOGGLE,
 X(H_OCR, "识别文字:", "辨識文字:", "Read text:", "文字認識:", "텍스트 인식:", "Lire le texte :", "Text erkennen:", "Leer texto:")
 X(H_OCRCOPY, "复制文字:", "複製文字:", "Copy text:", "文字コピー:", "텍스트 복사:", "Copier le texte :", "Text kopieren:",
   "Copiar texto:")
-X(H_HINT,
-  "单击输入框后按下新的快捷键，Backspace 清除。", "點一下輸入框後按下新的快速鍵，Backspace 清除。",
-  "Click a field, then press the new keys. Backspace clears it.",
-  "入力欄をクリックして新しいキーを押します。Backspace で解除。",
-  "입력란을 클릭하고 새 단축키를 누르세요. Backspace로 지웁니다.",
-  "Cliquez sur un champ, puis tapez le raccourci. Retour arrière l'efface.",
-  "Feld anklicken, dann die neuen Tasten drücken. Die Rücktaste löscht.",
-  "Haz clic en un campo y pulsa las teclas. Retroceso lo borra.")
+X(H_GLOBAL, "全局快捷键", "全域快速鍵", "Global shortcuts", "グローバルキー", "전역 단축키", "Raccourcis globaux", "Globale Tasten", "Atajos globales")
+X(H_LOCAL, "仅限截图选区和当前贴图", "僅限截圖選區和目前貼圖", "Selection or focused pin only", "選択範囲・アクティブなピンのみ",
+  "선택 영역 또는 활성 핀에서만", "Sélection ou épingle active", "Auswahl oder aktives Bild", "Selección o imagen activa")
+X(H_GLOBAL_OCR, "框选并识别文字:", "框選並辨識文字:", "Select + read:", "選択して認識:", "선택 후 인식:", "Zone et lecture :", "Bereich lesen:", "Área y lectura:")
+X(H_GLOBAL_COPY, "框选并复制文字:", "框選並複製文字:", "Select + copy text:", "選択して文字コピー:", "선택 후 복사:", "Zone et copie :", "Text kopieren:", "Área y copia:")
+X(H_CONFLICT, "该快捷键已占用或无法用于选区，请换一个组合。", "此快速鍵已使用或無法用於選區，請更換。",
+  "Shortcut in use or unavailable for selections. Choose another.", "使用中または無効なキーです。", "사용 중이거나 지원하지 않는 단축키입니다.",
+  "Raccourci utilisé ou indisponible.", "Tastenkürzel belegt oder nicht verfügbar.", "Atajo ocupado o no disponible.")
 X(H_FULLSCREEN,
   "全屏程序（如游戏）在前台时让出快捷键", "全螢幕程式（如遊戲）在前景時讓出快速鍵", "Leave the hotkeys to full-screen apps (like games)",
   "全画面のアプリ（ゲームなど）にホットキーを譲る", "전체 화면 앱(게임 등)에 단축키 양보",
@@ -925,11 +925,11 @@ X(TIP_COPY,
   "复制  Enter / Ctrl+C", "複製  Enter / Ctrl+C", "Copy  Enter / Ctrl+C", "コピー  Enter / Ctrl+C",
   "복사  Enter / Ctrl+C", "Copier  Enter / Ctrl+C", "Kopieren  Enter / Ctrl+C", "Copiar  Enter / Ctrl+C")
 X(TIP_OCR,
-  "识别文字  Ctrl+O", "辨識文字  Ctrl+O", "Recognize text  Ctrl+O", "文字を読み取る  Ctrl+O", "텍스트 인식  Ctrl+O",
-  "Reconnaître le texte  Ctrl+O", "Text erkennen  Ctrl+O", "Reconocer texto  Ctrl+O")
-X(TIP_OCRCOPY, "复制文字  Ctrl+Shift+C", "複製文字  Ctrl+Shift+C", "Copy text  Ctrl+Shift+C", "テキストをコピー  Ctrl+Shift+C",
-  "텍스트 복사  Ctrl+Shift+C", "Copier le texte  Ctrl+Shift+C", "Text kopieren  Ctrl+Shift+C",
-  "Copiar texto  Ctrl+Shift+C")
+  "识别文字", "辨識文字", "Recognize text", "文字を読み取る", "텍스트 인식",
+  "Reconnaître le texte", "Text erkennen", "Reconocer texto")
+X(TIP_OCRCOPY, "复制文字", "複製文字", "Copy text", "テキストをコピー",
+  "텍스트 복사", "Copier le texte", "Text kopieren",
+  "Copiar texto")
 X(TIP_LONG, "长截图  Ctrl+L", "長截圖  Ctrl+L", "Scrolling capture  Ctrl+L", "スクロールキャプチャ  Ctrl+L", "스크롤 캡처  Ctrl+L",
   "Capture défilante  Ctrl+L", "Scrollaufnahme  Ctrl+L", "Captura con desplazamiento  Ctrl+L")
 /* in the property bar, but two of the commands (B_FRONT and B_BACK follow B_LONG) */

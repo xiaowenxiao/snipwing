@@ -166,6 +166,77 @@ static int layer_tests(void)
     return 0;
 }
 
+extern void qa_set_config(const Config *cfg);
+extern const WCHAR *tip_text(int, int);
+static int panels, copies;
+void __wrap_ocr_panel(void) { panels++; }
+bool __wrap_ocr_copy(void) { copies++; return false; }
+
+static int shortcut_tests(void)
+{
+    Config cfg;
+    WCHAR path[MAX_PATH];
+    config_path(path, MAX_PATH);
+    // The isolated QA executable has its own ini beside it.
+    if (!WritePrivateProfileStringW(L"snipz", NULL, NULL, path) ||
+        !WritePrivateProfileStringW(L"snipz", L"ocr_hotkey", L"F4", path) ||
+        !WritePrivateProfileStringW(L"snipz", L"ocr_copy_hotkey", L"Ctrl+Shift+3", path) ||
+        !WritePrivateProfileStringW(L"snipz", L"hotkey", L"F8", path) || !config_load(&cfg))
+        return 201;
+    if (cfg.vk[HK_OCR] || cfg.vk[HK_OCRCOPY] || cfg.vk[HK_CAPTURE] != VK_F8 ||
+        cfg.vk[HK_LOCAL_OCR] != 'C' || cfg.vk[HK_LOCAL_COPY] != 'C') return 202;
+    config_defaults(&cfg);
+    if (cfg.vk[HK_OCR] || cfg.vk[HK_OCRCOPY] || cfg.vk[HK_LOCAL_OCR] != 'C' ||
+        cfg.mod[HK_LOCAL_OCR] != MOD_SHIFT || cfg.vk[HK_LOCAL_COPY] != 'C' ||
+        cfg.mod[HK_LOCAL_COPY] != (MOD_CONTROL | MOD_SHIFT)) return 203;
+    qa_set_config(&cfg);
+    BYTE keys[256] = {0}, old[256];
+    if (!GetKeyboardState(old)) return 204;
+    put_int(OV_DRAG, DR_NONE);
+    put_int(OV_PHASE, PH_SELECT);
+    O[OV_LDOWN] = O[OV_HAS_ACT] = O[OV_TE_ON] = 0;
+    for (int ctrl = 0; ctrl <= 1; ctrl++) {
+        keys[VK_SHIFT] = 128;
+        keys[VK_CONTROL] = ctrl ? 128 : 0;
+        if (!SetKeyboardState(keys)) return 205;
+        put_int(OV_PHASE, PH_SELECT);
+        on_key('C', 0);
+        put_int(OV_PHASE, PH_EDIT);
+        put_int(OV_DRAG, DR_DRAW);
+        on_key('C', 0);
+        put_int(OV_DRAG, DR_NONE);
+        O[OV_TE_ON] = 1;
+        on_key('C', 0);
+        O[OV_TE_ON] = 0;
+        on_key('C', 1u << 30);
+        if (panels != ctrl || copies) return 206;
+        if (local_ocr_key('C', 0, true) != ctrl + 1) return 207;
+        on_key('C', 0);
+    }
+    if (panels != 1 || copies != 1) return 208;
+    cfg.vk[HK_OCR] = VK_F6;
+    cfg.vk[HK_LOCAL_OCR] = VK_F4;
+    cfg.mod[HK_LOCAL_OCR] = 0;
+    cfg.vk[HK_LOCAL_COPY] = cfg.mod[HK_LOCAL_COPY] = 0;
+    if (!config_save(&cfg) || !config_load(&cfg) || cfg.vk[HK_OCR] != VK_F6 ||
+        cfg.vk[HK_LOCAL_COPY] || cfg.vk[HK_LOCAL_OCR] != VK_F4) return 209;
+    qa_set_config(&cfg);
+    on_key('C', 0);
+    keys[VK_SHIFT] = 0;
+    SetKeyboardState(keys);
+    on_key('O', 0);
+    keys[VK_CONTROL] = 0;
+    SetKeyboardState(keys);
+    on_key(VK_F4, 0);
+    SetKeyboardState(old);
+    if (panels != 2 || copies != 1 || closed != 3) return 210;
+    const WCHAR *tip = tip_text(B_OCR, 0);
+    if (lstrlenW(tip) < 2 || lstrcmpW(tip + lstrlenW(tip) - 2, L"F4")) return 211;
+    config_defaults(&cfg);
+    qa_set_config(&cfg);
+    return config_save(&cfg) ? 0 : 212;
+}
+
 static int interaction_tests(void)
 {
     Config cfg;
@@ -680,6 +751,8 @@ int WINAPI __wrap_wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     finish(ACT_LONG);
     if(closed!=3||warnings!=count+3)return 39;
     ocr_panel_on = 0;
+    err = shortcut_tests();
+    if (err) return err;
     err = interaction_tests();
     if (err) return err;
     err = layout_tests();

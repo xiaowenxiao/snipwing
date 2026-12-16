@@ -24,13 +24,11 @@ Das optionale OCR-Modul lässt sich in den Einstellungen installieren. Die Erken
 | **Shift+F1** | Schnellaufnahme: der Bildschirm unter der Maus direkt in eine Datei (Ordner in den Einstellungen) |
 | **F3** | Kopiertes Bild oder kopierten Text anheften |
 | **Shift+F3** | Alle Pins aus- / einblenden |
-| **F4** | Aufnehmen und Text erkennen (mit dem Texterkennungsmodul) |
-| **Shift+F4** | Aufnehmen und Text kopieren |
 | **Enter** | Aufnahme kopieren |
 | **Ctrl+S** | Aufnahme speichern |
 | **Ctrl+T** | Aufnahme anheften |
 | **Mittelklick** | Aufnahme anheften |
-| **Ctrl+O** | Text der Auswahl erkennen |
+| **Shift+C** | Text der Auswahl erkennen |
 | **Ctrl+Shift+C** | Text der Auswahl kopieren |
 | **Ctrl+L** | Scrollaufnahme: scrollen, sie wird zusammengesetzt |
 | **Esc** | Bearbeitung beenden, Auswahl aufheben oder Aufnahme verlassen |

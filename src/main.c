@@ -67,6 +67,40 @@ extern const uint32_t *ui_pal;
 
 /* ---- hotkeys --------------------------------------------------------------------- */
 
+/* A matched chord is consumed even before the selection is ready: Shift+C
+ * must never fall through to the color picker or Ctrl+Shift+C to image copy. */
+int local_ocr_key(UINT vk, LPARAM lp, bool pin)
+{
+    if (!vk || (vk != D.cfg.vk[HK_LOCAL_OCR] && vk != D.cfg.vk[HK_LOCAL_COPY]))
+        return 0;
+    UINT mods = held_mods();
+    if (GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0)
+        mods |= MOD_WIN;
+    for (int id = HK_LOCAL_OCR; id < HK_ALL_COUNT; id++) {
+        if (D.cfg.vk[id] != vk || D.cfg.mod[id] != mods)
+            continue;
+        if ((lp & (1u << 30)) || (!pin && (*(int *)(O + OV_PHASE) != PH_EDIT ||
+            *(int *)(O + OV_DRAG) != DR_NONE || O[OV_TE_ON] || O[OV_HAS_ACT] || O[OV_LDOWN])))
+            return -1;
+        return id == HK_LOCAL_OCR ? 1 : 2;
+    }
+    return 0;
+}
+
+const WCHAR *ocr_tip(int button)
+{
+    static WCHAR tips[2][128];
+    int copy = button == B_OCRCOPY;
+    int id = copy ? HK_LOCAL_COPY : HK_LOCAL_OCR;
+    WCHAR *text = tips[copy];
+    lstrcpynW(text, copy ? T(TIP_OCRCOPY) : T(TIP_OCR), 84);
+    if (D.cfg.vk[id]) {
+        lstrcatW(text, L"  ");
+        hotkey_format(D.cfg.mod[id], D.cfg.vk[id], text + lstrlenW(text));
+    }
+    return text;
+}
+
 static void hotkey_apply(int id, UINT mod, UINT vk)
 {
     Hotkey *k = &D.hk[id];
@@ -1374,7 +1408,7 @@ static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
                 pin_clipboard();
         } else if (wp == HK_TOGGLE) {
             pin_toggle_all();
-        } else if (wp == HK_OCR || wp == HK_OCRCOPY) {
+        } else if ((wp == HK_OCR || wp == HK_OCRCOPY) && !ov_active()) {
             ocr_capture(wp == HK_OCRCOPY);
         }
         return 0;
