@@ -20,13 +20,13 @@ IDI_APP ICON "snipz.ico"
  * language. */
 
 /* Preferences: compact window, tabs on top, one page per area. */
-IDD_SETTINGS DIALOGEX 0, 0, 238, 210
+IDD_SETTINGS DIALOGEX 0, 0, 238, 232
 STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_APPWINDOW
 CAPTION "snipz"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
-    CONTROL         "", IDC_TABS, "SysTabControl32", WS_TABSTOP, 6, 6, 226, 198
+    CONTROL         "", IDC_TABS, "SysTabControl32", WS_TABSTOP, 6, 6, 226, 220
 END
 
 IDD_PAGE_GENERAL DIALOGEX 0, 0, 220, 178
@@ -73,7 +73,7 @@ BEGIN
     PUSHBUTTON      "", IDC_DEFAULTS, 152, 163, 60, 15
 END
 
-IDD_PAGE_HOTKEYS DIALOGEX 0, 0, 220, 178
+IDD_PAGE_HOTKEYS DIALOGEX 0, 0, 220, 200
 STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
@@ -106,14 +106,17 @@ BEGIN
     LTEXT           "", IDC_HK_LABEL7, 8, 110, 72, 10
     CONTROL         "", IDC_HK_FIELD7, "snipz.hotkey", WS_TABSTOP, 82, 108, 100, 13
     CONTROL         "", IDC_HK_CLEAR7, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 108, 12, 12
+    CONTROL         "", IDC_HK_STATE7, "Static", SS_OWNERDRAW, 201, 108, 12, 12
     LTEXT           "", IDC_HK_LABEL8, 8, 124, 72, 10
     CONTROL         "", IDC_HK_FIELD8, "snipz.hotkey", WS_TABSTOP, 82, 122, 100, 13
     CONTROL         "", IDC_HK_CLEAR8, "Button", BS_OWNERDRAW | WS_TABSTOP, 186, 122, 12, 12
-    AUTOCHECKBOX    "", IDC_HK_FULLSCREEN, 8, 136, 204, 11, WS_TABSTOP
-    LTEXT           "", IDC_HK_APPS_LABEL, 8, 150, 140, 10
-    PUSHBUTTON      "", IDC_HK_APPS, 152, 148, 60, 13
-    PUSHBUTTON      "", IDC_BUILTIN, 8, 163, 60, 15
-    PUSHBUTTON      "", IDC_DEFAULTS, 152, 163, 60, 15
+    CONTROL         "", IDC_HK_STATE8, "Static", SS_OWNERDRAW, 201, 122, 12, 12
+    LTEXT           "", IDC_HK_FEEDBACK, 8, 137, 204, 21, SS_NOPREFIX
+    AUTOCHECKBOX    "", IDC_HK_FULLSCREEN, 8, 159, 204, 11, WS_TABSTOP
+    LTEXT           "", IDC_HK_APPS_LABEL, 8, 173, 140, 10
+    PUSHBUTTON      "", IDC_HK_APPS, 152, 171, 60, 13
+    PUSHBUTTON      "", IDC_BUILTIN, 8, 186, 60, 14
+    PUSHBUTTON      "", IDC_DEFAULTS, 152, 186, 60, 14
 END
 
 /* Asked before a capture with a selection is left: where the mouse is. */
@@ -169,13 +172,16 @@ IDD_PAGE_UPDATE DIALOGEX 0, 0, 220, 178
 STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
-    LTEXT           "", IDC_U_VERSION, 8, 10, 204, 10
-    PUSHBUTTON      "", IDC_U_CHECK, 8, 26, 60, 15
-    LTEXT           "", IDC_U_STATUS, 74, 29, 138, 10
-    PUSHBUTTON      "", IDC_U_INSTALL, 8, 46, 60, 15
-    AUTOCHECKBOX    "", IDC_U_AUTO, 8, 70, 204, 12, WS_TABSTOP
-    LTEXT           "", IDC_HINT, 8, 86, 204, 46
-    PUSHBUTTON      "", IDC_DEFAULTS, 152, 163, 60, 15
+    LTEXT           "", IDC_U_VERSION, 8, 9, 204, 11
+    LTEXT           "", IDC_U_STATUS, 8, 26, 204, 22
+    CONTROL         "", IDC_U_BAR, "msctls_progress32", 0, 8, 49, 204, 6
+    PUSHBUTTON      "", IDC_U_CHECK, 8, 61, 94, 17
+    PUSHBUTTON      "", IDC_U_INSTALL, 108, 61, 104, 17
+    LTEXT           "", IDC_U_TIME, 8, 84, 204, 11
+    AUTOCHECKBOX    "", IDC_U_AUTO, 8, 105, 204, 12, WS_TABSTOP
+    LTEXT           "", IDC_HINT, 8, 122, 204, 46
+    PUSHBUTTON      "", IDC_U_NOTES, 8, 178, 94, 16
+    PUSHBUTTON      "", IDC_DEFAULTS, 152, 178, 60, 16
 END
 
 IDD_PAGE_OCR DIALOGEX 0, 0, 220, 178

@@ -223,6 +223,37 @@ static bool release_ready(UpdateResult *r)
 
 /* ---- check ------------------------------------------------------------------------- */
 
+static bool latest_redirect(UpdateResult *r, const WCHAR *loc)
+{
+    const WCHAR *prefix = L"https://" UPDATE_HOST UPDATE_REPO L"/releases/tag/";
+    if (wcsstr(loc, prefix) != loc || !release_tag(loc + lstrlenW(prefix)))
+        return false;
+    lstrcpyW(r->tag, loc + lstrlenW(prefix));
+    r->state = version_cmp(r->tag, SNIPZ_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
+    return true;
+}
+
+/* A cached 302 immediately after a release can point to yesterday's tag.
+ * Request a fresh redirect, keeping the canonical endpoint for compatibility. */
+static void latest_request(UpdateResult *r, const WCHAR *path)
+{
+    Http h;
+    DWORD status;
+    const WCHAR *headers = L"Cache-Control: no-cache, no-store\r\nPragma: no-cache\r\n";
+    if (http_get(&h, UPDATE_HOST, path, headers, false, &status)) {
+        if (status >= 300 && status < 400) {
+            WCHAR loc[1024];
+            DWORD size = sizeof loc;
+            if (WH.headers(h.r, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX, loc, &size, WINHTTP_NO_HEADER_INDEX) &&
+                !latest_redirect(r, loc) && !lstrcmpW(loc, L"https://" UPDATE_HOST UPDATE_REPO L"/releases"))
+                r->state = UPD_NONE;
+        } else if (status == 404) {
+            r->state = UPD_NONE;
+        }
+    }
+    http_close(&h);
+}
+
 void update_check(UpdateResult *r)
 {
     memset(r, 0, sizeof *r);
@@ -233,29 +264,16 @@ void update_check(UpdateResult *r)
     r->state = UPD_ERROR;
     if (!wh_load())
         return;
-    Http h;
-    DWORD status;
-    if (http_get(&h, UPDATE_HOST, UPDATE_REPO L"/releases/latest", NULL, false, &status)) {
-        if (status >= 300 && status < 400) {
-            WCHAR loc[1024];
-            DWORD sz = sizeof loc;
-            if (WH.headers(h.r, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX, loc, &sz, WINHTTP_NO_HEADER_INDEX)) {
-                const WCHAR *prefix = L"https://" UPDATE_HOST UPDATE_REPO L"/releases/tag/";
-                if (wcsstr(loc, prefix) == loc && release_tag(loc + lstrlenW(prefix))) {
-                    lstrcpyW(r->tag, loc + lstrlenW(prefix));
-                    r->portable = !update_installed_copy();
-                    r->state = version_cmp(r->tag, SNIPZ_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
-                } else if (!lstrcmpW(loc, L"https://" UPDATE_HOST UPDATE_REPO L"/releases")) {
-                    r->state = UPD_NONE;
-                }
-            }
-        } else if (status == 404) {
-            r->state = UPD_NONE;
-        }
-    }
-    http_close(&h);
+    WCHAR path[256];
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    wsprintfW(path, UPDATE_REPO L"/releases/latest?check=%08lx%08lx", now.dwHighDateTime, now.dwLowDateTime);
+    latest_request(r, path);
+    if (r->state == UPD_ERROR || r->state == UPD_NONE)
+        latest_request(r, UPDATE_REPO L"/releases/latest");
+    r->portable = !update_installed_copy();
     if (r->state == UPD_NEWER && !release_ready(r))
-        r->state = UPD_ERROR;
+        r->state = UPD_ERROR; /* retain tag so the UI can distinguish an unavailable asset */
 }
 
 /* ---- download ----------------------------------------------------------------------- */
@@ -267,6 +285,26 @@ static bool verified_setup(const BYTE *bytes, DWORD size, const BYTE expected[32
     BYTE hash[32];
     sha256(bytes, size, hash);
     return !memcmp(hash, expected, sizeof hash);
+}
+
+HANDLE update_lock_setup(const WCHAR *path, const BYTE expected[32])
+{
+    HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+        return NULL;
+    LARGE_INTEGER size;
+    if (GetFileSizeEx(file, &size) && size.QuadPart >= 32768 && size.QuadPart <= 64 * 1024 * 1024) {
+        DWORD n = size.LowPart, read = 0;
+        BYTE *bytes = mem_alloc(n);
+        if (bytes) {
+            bool ok = ReadFile(file, bytes, n, &read, NULL) && read == n && verified_setup(bytes, n, expected);
+            mem_free(bytes);
+            if (ok)
+                return file;
+        }
+    }
+    CloseHandle(file);
+    return NULL;
 }
 
 bool update_download(const UpdateResult *r, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx)
@@ -304,6 +342,7 @@ bool update_download(const UpdateResult *r, WCHAR *path, int cap, void (*progres
             if (!WH.read(h.r, buf + total, MINI(capacity - total, CHUNK), &got))
                 break;
             if (!got) {
+                if (progress) progress(-2, ctx); /* checking the downloaded file */
                 ok = (!len || total == len) && verified_setup(buf, total, r->digest);
                 break;
             }

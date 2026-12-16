@@ -24,6 +24,7 @@ void ocr_dir(WCHAR *dir, int cap); /* the module's folder: "ocr" next to the pro
 enum { OCR_TINY, OCR_SMALL, OCR_MEDIUM, OCR_PROFILE_COUNT };
 const WCHAR *ocr_model_name(int profile, bool recognition);
 bool ocr_profile_available(int profile);
+bool ocr_missing_engine(void); /* model files left without their shared runtime */
 int ocr_profile_selected(void); /* installed profile used by the next helper */
 
 /* ocr_get.c: download the module into that folder, checked file by file. progress

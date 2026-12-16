@@ -33,7 +33,7 @@ int version_cmp(const WCHAR *a, const WCHAR *b); /* "1.0.0" vs "v1.0.1": <0, 0, 
 void update_check(UpdateResult *r);
 
 /* Download the verified installer for this release to %TEMP%. progress(percent, ctx) may be called
- * repeatedly with 0..100, or with -1 when the size is unknown. Blocking. */
+ * repeatedly with 0..100, or with -1 when the size is unknown, -2 while verifying. Blocking. */
 bool update_download(const UpdateResult *release, WCHAR *path, int cap, void (*progress)(int, void *), void *ctx);
 
 /* GET https://host/path, following redirects; the body goes to sink piece by piece
@@ -46,6 +46,8 @@ bool http_fetch(const WCHAR *host, const WCHAR *path, const WCHAR *headers, DWOR
 /* An installed copy has snipz.com beside snipz.exe, in whatever folder was chosen:
  * the installer always writes both. The portable program is snipz.exe by itself. */
 bool update_installed_copy(void);
+/* Recheck the on-disk installer after the user confirmation. Hold until CreateProcess returns. */
+HANDLE update_lock_setup(const WCHAR *path, const BYTE expected[32]);
 /* The command that has the downloaded installer replace this copy, where it is:
  * "<setup>" /update "/D=<this program's folder>" */
 void update_setup_cmd(Str *cmd, const WCHAR *setup);

@@ -49,7 +49,8 @@ static struct {
     HINSTANCE inst;
     Config cfg;
     HWND dlg, tabs, page[PG_COUNT];
-    int state[HK_COUNT]; /* 0 failed, 1 registered or stepping aside, 2 no hotkey */
+    bool hk_warning;
+    int state[HK_ALL_COUNT]; /* 0 failed, 1 registered or stepping aside, 2 no hotkey */
     PFN_SHGetFolderPathW folder;
     PFN_ShellExecuteW shell_exec;
     PFN_EnableThemeDialogTexture theme_tex;
@@ -69,11 +70,67 @@ static struct {
 
 /* ---- talking to the background process ------------------------------------ */
 
+/* Probe only while editing preferences. Never retain a local shortcut globally. */
+static bool hk_available(UINT mod, UINT vk)
+{
+    if (!vk)
+        return true;
+    if (!RegisterHotKey(NULL, 0x537A, mod | MOD_NOREPEAT, vk))
+        return false;
+    UnregisterHotKey(NULL, 0x537A);
+    return true;
+}
+
+static void hk_feedback(const WCHAR *text, bool warning)
+{
+    S.hk_warning = warning;
+    HWND label = GetDlgItem(S.page[PG_HOTKEYS], IDC_HK_FEEDBACK);
+    SetWindowTextW(label, text);
+    InvalidateRect(label, NULL, TRUE); /* also repaint when only the warning color changed */
+}
+
+static bool suggest_copy_key(int hk, UINT mod, UINT vk)
+{
+    if (hk != HK_LOCAL_COPY || vk != 'C' || mod != (MOD_CONTROL | MOD_SHIFT))
+        return false;
+    for (int i = 1; i < HK_ALL_COUNT; ++i)
+        if (i != hk && S.cfg.vk[i] == 'C' && S.cfg.mod[i] == (MOD_CONTROL | MOD_ALT))
+            return false;
+    return hk_available(MOD_CONTROL | MOD_ALT, 'C');
+}
+
+static void hk_refresh(void)
+{
+    HWND page = S.page[PG_HOTKEYS];
+    int first = 0;
+    for (int id = 1; id < HK_ALL_COUNT; id++) {
+        if (id >= HK_LOCAL_OCR)
+            S.state[id] = !S.cfg.vk[id] ? 2 : hk_available(S.cfg.mod[id], S.cfg.vk[id]);
+        if (!first && S.cfg.vk[id] && !S.state[id])
+            first = id;
+        InvalidateRect(GetDlgItem(page, IDC_HK_STATE1 + id - 1), NULL, FALSE);
+        InvalidateRect(GetDlgItem(page, IDC_HK_FIELD1 + id - 1), NULL, FALSE);
+    }
+    if (first && suggest_copy_key(first, S.cfg.mod[first], S.cfg.vk[first])) {
+        hk_feedback(T(H_ALTERNATIVE), true);
+    } else if (first) {
+        WCHAR key[40], msg[240];
+        hotkey_format(S.cfg.mod[first], S.cfg.vk[first], key);
+        wsprintfW(msg, T(H_TAKEN), key);
+        hk_feedback(msg, true);
+    } else {
+        hk_feedback(T(H_GUIDE), false);
+    }
+}
+
 static void daemon_cmd(const WCHAR *a, const WCHAR *b)
 {
     HWND d = ipc_find();
-    if (!d)
+    if (!d) {
+        if (!b && S.page[PG_HOTKEYS])
+            hk_refresh();
         return;
+    }
     WCHAR *argv[2] = {(WCHAR *)a, (WCHAR *)b};
     Str r = {0};
     if (ipc_call(d, b ? 2 : 1, argv, &r) == 0 && r.p) {
@@ -84,10 +141,10 @@ static void daemon_cmd(const WCHAR *a, const WCHAR *b)
             if (*p >= L'0' && *p <= L'2')
                 S.state[id] = *p++ - L'0';
         }
-        for (int id = 1; id < HK_COUNT; id++)
-            InvalidateRect(GetDlgItem(S.page[PG_HOTKEYS], IDC_HK_STATE1 + id - 1), NULL, FALSE);
     }
     str_free(&r);
+    if (!b && S.page[PG_HOTKEYS] && (IsWindowVisible(S.page[PG_HOTKEYS]) || arg_eq(a, L"_reload")))
+        hk_refresh();
 }
 
 static void apply(void)
@@ -181,6 +238,10 @@ static void hk_record(HWND h, HkField *f, bool on)
     if (f->rec == on)
         return;
     f->rec = on;
+    if (on)
+        SetTimer(h, 1, 2200, NULL);
+    else
+        KillTimer(h, 1);
     InvalidateRect(h, NULL, FALSE);
     hk_notify(h, on ? HKN_BEGIN : HKN_DONE);
 }
@@ -199,7 +260,9 @@ static void hk_paint(HWND h, HkField *f)
     HBRUSH bg = CreateSolidBrush(GetSysColor(COLOR_WINDOW));
     FillRect(mem, &r, bg);
     DeleteObject(bg);
-    HBRUSH frame = CreateSolidBrush(f->rec ? accent : focus ? RGB(0x80, 0x80, 0x80) : RGB(0xBC, 0xBC, 0xBC));
+    int hk = GetDlgCtrlID(h) - IDC_HK_FIELD1 + 1;
+    bool blocked = !f->rec && f->vk && !S.state[hk];
+    HBRUSH frame = CreateSolidBrush(blocked ? RGB(202, 44, 40) : f->rec ? accent : focus ? RGB(0x80, 0x80, 0x80) : RGB(0xBC, 0xBC, 0xBC));
     FrameRect(mem, &r, frame);
     DeleteObject(frame);
     if (f->rec) { /* underline like a focused field */
@@ -209,7 +272,7 @@ static void hk_paint(HWND h, HkField *f)
         DeleteObject(ub);
     }
     WCHAR t[64];
-    COLORREF tc = GetSysColor(COLOR_WINDOWTEXT);
+    COLORREF tc = blocked ? RGB(190, 38, 34) : GetSysColor(COLOR_WINDOWTEXT);
     if (f->rec) {
         UINT m = held_mods();
         t[0] = 0;
@@ -269,6 +332,12 @@ static LRESULT CALLBACK hk_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
     case WM_SETFOCUS:
         InvalidateRect(h, NULL, FALSE);
         return 0;
+    case WM_TIMER:
+        if (wp == 1 && f->rec) {
+            KillTimer(h, 1);
+            hk_feedback(T(H_MISSED), true);
+        }
+        return 0;
     case WM_KILLFOCUS:
         hk_record(h, f, false); /* clicking elsewhere cancels */
         InvalidateRect(h, NULL, FALSE);
@@ -284,6 +353,10 @@ static LRESULT CALLBACK hk_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             break;
         }
         if (is_modifier(vk)) {
+            if (!(lp & (1u << 30))) {
+                hk_feedback(T(H_GUIDE), false);
+                SetTimer(h, 1, 2200, NULL);
+            }
             InvalidateRect(h, NULL, FALSE);
             return 0;
         }
@@ -299,6 +372,7 @@ static LRESULT CALLBACK hk_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         WCHAR name[40];
         hotkey_format(0, vk, name); /* empty for a key the settings file has no name for */
         if ((!mods && !ok_without_modifier(vk)) || !name[0]) { /* a lone letter would hijack typing */
+            hk_feedback(T(H_CONFLICT), true);
             MessageBeep(MB_OK);
             return 0;
         }
@@ -316,6 +390,9 @@ static LRESULT CALLBACK hk_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             f->vk = VK_SNAPSHOT;
             hk_record(h, f, false);
         } else {
+            /* Some global shortcuts suppress key-down but still deliver key-up. */
+            if (!is_modifier((UINT)wp) || !held_mods())
+                hk_feedback(T(H_MISSED), true);
             InvalidateRect(h, NULL, FALSE);
         }
         return 0;
@@ -836,6 +913,8 @@ static void show_help(HWND owner)
 /* ---- update page: check, download, install (each step on a worker thread) ---------- */
 
 static UpdateResult g_upd;
+static bool checked_page;
+static int last_progress;
 static bool g_relaunch; /* updated: reopen this window from the new exe */
 
 static void upd_status(const WCHAR *t)
@@ -876,8 +955,11 @@ static void upd_check(void)
     if (!SNIPZ_UPSTREAM_UPDATES || S.busy)
         return;
     upd_buttons(false, false);
+    checked_page = true;
+    SetDlgItemTextW(S.page[PG_UPDATE], IDC_U_CHECK, T(U_CHECK_BTN));
     upd_status(T(U_CHECKING));
     if (!upd_run(check_thread)) {
+        SetDlgItemTextW(S.page[PG_UPDATE], IDC_U_CHECK, T(U_RETRY));
         upd_status(T(U_CHECK_FAILED));
         upd_buttons(true, false);
     }
@@ -886,7 +968,16 @@ static void upd_check(void)
 static void upd_checked(int state)
 {
     S.busy = false;
-    WCHAR t[96];
+    WCHAR t[192];
+    HWND u = S.page[PG_UPDATE];
+    if (state == UPD_ERROR) {
+        SetDlgItemTextW(u, IDC_U_CHECK, T(U_RETRY));
+    } else {
+        SYSTEMTIME now;
+        GetLocalTime(&now);
+        wsprintfW(t, L"%s  %02d:%02d:%02d", T(U_CHECKED_AT), now.wHour, now.wMinute, now.wSecond);
+        SetDlgItemTextW(u, IDC_U_TIME, t);
+    }
     switch (state) {
     case UPD_NEWER:
         wsprintfW(t, T(U_NEWER), g_upd.tag);
@@ -894,13 +985,19 @@ static void upd_checked(int state)
         upd_buttons(true, true);
         return;
     case UPD_LATEST:
-        upd_status(T(U_LATEST));
+        wsprintfW(t, L"%s  %s", version_cmp(g_upd.tag, SNIPZ_VERSION) < 0 ? T(U_PUBLIC) : T(U_LATEST), g_upd.tag);
+        upd_status(t);
         break;
     case UPD_NONE:
         upd_status(T(U_NONE));
         break;
     default:
-        upd_status(T(U_NET_FAILED));
+        if (g_upd.tag[0]) {
+            wsprintfW(t, L"%s  %s", g_upd.tag, T(U_NOT_READY));
+            upd_status(t);
+        } else {
+            upd_status(T(U_NET_FAILED));
+        }
         break;
     }
     upd_buttons(true, false);
@@ -908,10 +1005,9 @@ static void upd_checked(int state)
 
 static void fetch_progress(int pct, void *ctx)
 {
-    static int last = -2;
     (void)ctx;
-    if (pct != last) {
-        last = pct;
+    if (pct != last_progress) {
+        last_progress = pct;
         PostMessageW(S.dlg, WM_APP_UPD_PROGRESS, (WPARAM)pct, 0);
     }
 }
@@ -954,23 +1050,32 @@ static int daemon_pins(void)
     return n;
 }
 
+static void upd_notes(void)
+{
+    WCHAR url[256];
+    if (!S.busy && g_upd.tag[0])
+        wsprintfW(url, L"https://" UPDATE_HOST UPDATE_REPO L"/releases/tag/%s", g_upd.tag);
+    else
+        lstrcpyW(url, L"https://" UPDATE_HOST UPDATE_REPO L"/releases");
+    if (!S.shell_exec || (INT_PTR)S.shell_exec(S.dlg, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
+        upd_status(T(U_NET_FAILED));
+}
+
 static void upd_install(void)
 {
     if (!SNIPZ_UPSTREAM_UPDATES || S.busy || g_upd.state != UPD_NEWER)
         return;
     if (S.portable || g_upd.portable) {
-        WCHAR url[256];
-        wsprintfW(url, L"https://" UPDATE_HOST UPDATE_REPO L"/releases/tag/%s", g_upd.tag);
-        if (!S.shell_exec || (INT_PTR)S.shell_exec(S.dlg, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
-            upd_status(T(U_DOWNLOAD_FAILED));
+        upd_notes();
         return;
     }
-    if (daemon_pins() > 0 &&
-        MessageBoxW(S.dlg, T(U_CONFIRM), T(SETTINGS_TITLE), MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
-        return;
     upd_buttons(false, false);
+    last_progress = -3;
+    SendDlgItemMessageW(S.page[PG_UPDATE], IDC_U_BAR, PBM_SETPOS, 0, 0);
+    ShowWindow(GetDlgItem(S.page[PG_UPDATE], IDC_U_BAR), SW_SHOW);
     upd_status(T(U_DOWNLOADING));
     if (!upd_run(fetch_thread)) {
+        ShowWindow(GetDlgItem(S.page[PG_UPDATE], IDC_U_BAR), SW_HIDE);
         upd_status(T(U_DOWNLOAD_FAILED));
         upd_buttons(true, true);
     }
@@ -978,9 +1083,22 @@ static void upd_install(void)
 
 static void upd_fetched(bool ok)
 {
+    ShowWindow(GetDlgItem(S.page[PG_UPDATE], IDC_U_BAR), SW_HIDE);
     if (!ok) {
         S.busy = false;
         upd_status(T(U_DOWNLOAD_FAILED));
+        upd_buttons(true, true);
+        return;
+    }
+    WCHAR confirm[512];
+    wsprintfW(confirm, L"%s  %s\n\n%s", g_upd.tag, T(U_VERIFIED), daemon_pins() > 0 ? T(U_CONFIRM) : T(U_RESTART));
+    if (MessageBoxW(S.dlg, confirm, T(SETTINGS_TITLE), MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) != IDYES) {
+        DeleteFileW(S.setup);
+        S.setup[0] = 0;
+        S.busy = false;
+        WCHAR msg[96];
+        wsprintfW(msg, T(U_NEWER), g_upd.tag);
+        upd_status(msg);
         upd_buttons(true, true);
         return;
     }
@@ -991,7 +1109,8 @@ static void upd_fetched(bool ok)
     PROCESS_INFORMATION pi;
     HANDLE t = NULL;
     S.installing = true;
-    if (cmd.p && CreateProcessW(S.setup, cmd.p, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+    HANDLE verified = update_lock_setup(S.setup, g_upd.digest);
+    if (verified && cmd.p && CreateProcessW(S.setup, cmd.p, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
         CloseHandle(pi.hThread);
         t = CreateThread(NULL, 0, install_thread, pi.hProcess, 0, NULL);
         if (t)
@@ -999,6 +1118,8 @@ static void upd_fetched(bool ok)
         else
             CloseHandle(pi.hProcess);
     }
+    if (verified)
+        CloseHandle(verified);
     str_free(&cmd);
     if (!t) {
         S.busy = S.installing = false;
@@ -1032,6 +1153,8 @@ static void ocr_show(void)
     WCHAR t[160];
     if (there)
         wsprintfW(t, T(O_STATE_OK), ocr_model_size_mb(profile));
+    else if (ocr_missing_engine())
+        lstrcpynW(t, T(O_INCOMPLETE), COUNTOF(t));
     else
         lstrcpynW(t, T(O_STATE_NONE), COUNTOF(t));
     SetDlgItemTextW(o, IDC_O_STATE, t);
@@ -1155,13 +1278,24 @@ static void page_command(HWND page, int id, int code, HWND ctl)
     if (id >= IDC_HK_FIELD1 && id <= IDC_HK_FIELD8) {
         int hk = id - IDC_HK_FIELD1 + 1;
         if (code == HKN_BEGIN) {
+            hk_feedback(T(H_GUIDE), false);
             daemon_cmd(L"_hotkeys", L"off"); /* let our own hotkeys reach the field */
         } else if (code == HKN_DONE) {
             HkField *f = (HkField *)GetWindowLongPtrW(ctl, GWLP_USERDATA);
-            if (hotkey_conflict(hk, f->mod, f->vk)) {
+            bool same = S.cfg.mod[hk] == f->mod && S.cfg.vk[hk] == f->vk;
+            bool conflict = hotkey_conflict(hk, f->mod, f->vk);
+            if (same) {
+                daemon_cmd(L"_reload", NULL);
+                return;
+            }
+            if (conflict || !hk_available(f->mod, f->vk)) {
+                WCHAR key[40], msg[240];
+                bool suggest = !conflict && suggest_copy_key(hk, f->mod, f->vk);
+                hotkey_format(f->mod, f->vk, key);
+                wsprintfW(msg, T(H_TAKEN), key);
                 show_hotkeys();
                 daemon_cmd(L"_reload", NULL);
-                MessageBoxW(S.dlg, T(H_CONFLICT), T(SETTINGS_TITLE), MB_OK | MB_ICONWARNING);
+                hk_feedback(conflict ? T(H_CONFLICT) : suggest ? T(H_ALTERNATIVE) : msg, true);
                 return;
             }
             S.cfg.mod[hk] = f->mod;
@@ -1227,6 +1361,9 @@ static void page_command(HWND page, int id, int code, HWND ctl)
     case IDC_PROJECT:
         if (S.shell_exec)
             S.shell_exec(S.dlg, L"open", L"https://" UPDATE_HOST UPDATE_REPO, NULL, NULL, SW_SHOWNORMAL);
+        break;
+    case IDC_U_NOTES:
+        upd_notes();
         break;
     case IDC_U_CHECK:
         upd_check();
@@ -1358,7 +1495,7 @@ static INT_PTR CALLBACK page_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         int id = (int)di->CtlID, kind = RI_NONE;
         if (id >= IDC_HK_CLEAR1 && id <= IDC_HK_CLEAR8)
             kind = RI_CLEAR;
-        else if (id >= IDC_HK_STATE1 && id <= IDC_HK_STATE6) {
+        else if (id >= IDC_HK_STATE1 && id <= IDC_HK_STATE8) {
             int hk = id - IDC_HK_STATE1 + 1;
             kind = !S.cfg.vk[hk] || S.state[hk] == 2 ? RI_NONE : S.state[hk] ? RI_OK : RI_FAIL;
         } else if (id == IDC_HELPBTN)
@@ -1367,6 +1504,13 @@ static INT_PTR CALLBACK page_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         return TRUE;
     }
     case WM_CTLCOLORSTATIC:
+        if (GetDlgCtrlID((HWND)lp) == IDC_HK_FEEDBACK) {
+            SetTextColor((HDC)wp, S.hk_warning ? RGB(190, 38, 34) : GetSysColor(COLOR_GRAYTEXT));
+            /* This label changes on every recording attempt. A transparent brush
+             * leaves the previous glyphs behind, including any second line. */
+            SetBkColor((HDC)wp, GetSysColor(COLOR_WINDOW));
+            return (INT_PTR)GetSysColorBrush(COLOR_WINDOW);
+        }
         if (GetDlgCtrlID((HWND)lp) == IDC_HINT || GetDlgCtrlID((HWND)lp) == IDC_HK_GLOBAL ||
             GetDlgCtrlID((HWND)lp) == IDC_HK_LOCAL) {
             SetTextColor((HDC)wp, GetSysColor(GetDlgCtrlID((HWND)lp) == IDC_HINT ? COLOR_GRAYTEXT : COLOR_HOTLIGHT));
@@ -1433,6 +1577,7 @@ static const struct {
     {PG_HOTKEYS, IDC_HK_APPS_LABEL, S_H_APPS},
     {PG_HOTKEYS, IDC_HK_APPS, S_H_APPS_BTN},
     {PG_HOTKEYS, IDC_BUILTIN, S_H_BUILTIN},
+    {PG_UPDATE, IDC_U_NOTES, S_U_NOTES},
     {PG_UPDATE, IDC_U_CHECK, S_U_CHECK_BTN},
     {PG_UPDATE, IDC_U_INSTALL, S_U_INSTALL_BTN},
     {PG_UPDATE, IDC_U_AUTO, S_U_AUTO},
@@ -1460,6 +1605,8 @@ static void select_page(int i)
 {
     for (int k = 0; k < PG_COUNT; k++)
         ShowWindow(S.page[k], k == i ? SW_SHOW : SW_HIDE);
+    if (i == PG_HOTKEYS)
+        hk_refresh();
 }
 
 static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
@@ -1547,6 +1694,9 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         SetDlgItemTextW(u, IDC_U_VERSION, t);
         CheckDlgButton(u, IDC_U_AUTO, S.cfg.auto_update ? BST_CHECKED : BST_UNCHECKED);
         ShowWindow(GetDlgItem(u, IDC_U_INSTALL), SW_HIDE);
+        ShowWindow(GetDlgItem(u, IDC_U_BAR), SW_HIDE);
+        checked_page = false;
+        memset(&g_upd, 0, sizeof g_upd);
         if (S.portable) {
             SetDlgItemTextW(u, IDC_U_INSTALL, T(U_RELEASES));
             SetDlgItemTextW(u, IDC_HINT, T(U_PORTABLE));
@@ -1591,8 +1741,12 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         return FALSE;
     case WM_NOTIFY: {
         const NMHDR *nm = (const NMHDR *)lp;
-        if (nm->idFrom == IDC_TABS && nm->code == TCN_SELCHANGE)
-            select_page((int)SendMessageW(S.tabs, TCM_GETCURSEL, 0, 0));
+        if (nm->idFrom == IDC_TABS && nm->code == TCN_SELCHANGE) {
+            int page = (int)SendMessageW(S.tabs, TCM_GETCURSEL, 0, 0);
+            select_page(page);
+            if (page == PG_UPDATE && S.cfg.auto_update && !checked_page)
+                upd_check();
+        }
         return TRUE;
     }
     case WM_APP_UPD_CHECKED:
@@ -1600,9 +1754,15 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         return TRUE;
     case WM_APP_UPD_PROGRESS: {
         WCHAR t[48];
-        if ((int)wp >= 0)
+        if ((int)wp == -2) {
+            SendDlgItemMessageW(S.page[PG_UPDATE], IDC_U_BAR, PBM_SETPOS, 100, 0);
+            upd_status(T(U_VERIFYING));
+            return TRUE;
+        }
+        if ((int)wp >= 0) {
+            SendDlgItemMessageW(S.page[PG_UPDATE], IDC_U_BAR, PBM_SETPOS, wp, 0);
             wsprintfW(t, T(U_DOWNLOAD_PCT), (int)wp);
-        else
+        } else
             lstrcpynW(t, T(U_DOWNLOADING), COUNTOF(t));
         upd_status(t);
         return TRUE;
@@ -1617,6 +1777,8 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         if (LOWORD(wp) != WA_INACTIVE && IsWindow(S.page[PG_CAPTURE])) {
             Config f;
             config_load(&f);
+            if (IsWindowVisible(S.page[PG_HOTKEYS]))
+                daemon_cmd(L"_hkstate", NULL);
             S.cfg.pin_top = f.pin_top;
             S.cfg.exit_ask = f.exit_ask;
             CheckDlgButton(S.page[PG_GENERAL], IDC_PIN_TOP, f.pin_top ? BST_CHECKED : BST_UNCHECKED);
@@ -1687,7 +1849,7 @@ static void helper_init(HINSTANCE inst)
     wc.hCursor = LoadCursorW(NULL, IDC_HAND);
     wc.lpszClassName = L"snipz.hotkey";
     RegisterClassW(&wc);
-    for (int id = 1; id < HK_COUNT; id++)
+    for (int id = 1; id < HK_ALL_COUNT; id++)
         S.state[id] = 2;
     config_load(&S.cfg);
 }

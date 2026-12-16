@@ -647,6 +647,22 @@ X(H_LOCAL, "仅限截图选区和当前贴图", "僅限截圖選區和目前貼�
   "선택 영역 또는 활성 핀에서만", "Sélection ou épingle active", "Auswahl oder aktives Bild", "Selección o imagen activa")
 X(H_GLOBAL_OCR, "框选并识别文字:", "框選並辨識文字:", "Select + read:", "選択して認識:", "선택 후 인식:", "Zone et lecture :", "Bereich lesen:", "Área y lectura:")
 X(H_GLOBAL_COPY, "框选并复制文字:", "框選並複製文字:", "Select + copy text:", "選択して文字コピー:", "선택 후 복사:", "Zone et copie :", "Text kopieren:", "Área y copia:")
+X(H_ALTERNATIVE, "Ctrl+Shift+C 已被占用，可将“复制文字”改为 Ctrl+Alt+C。", "Ctrl+Shift+C 已被占用，可將「複製文字」改為 Ctrl+Alt+C。",
+  "Ctrl+Shift+C is in use. Try Ctrl+Alt+C for copying text.", "Ctrl+Shift+C は使用中です。Ctrl+Alt+C をお試しください。",
+  "Ctrl+Shift+C 사용 중. Ctrl+Alt+C를 사용해 보세요.", "Ctrl+Shift+C indisponible. Essayez Ctrl+Alt+C.",
+  "Ctrl+Shift+C belegt. Versuchen Sie Ctrl+Alt+C.", "Ctrl+Shift+C en uso. Prueba Ctrl+Alt+C.")
+X(H_TAKEN, "%s 已被占用或系统保留，请换用其他组合。", "%s 已被占用或系統保留，請改用其他組合。",
+  "%s is in use or reserved. Try another shortcut.", "%s は使用中です。別のキーを選んでください。",
+  "%s 사용 중. 다른 키를 선택하세요.", "%s est réservé ou utilisé. Essayez un autre raccourci.",
+  "%s ist belegt oder reserviert. Andere Tasten wählen.", "%s está en uso o reservado. Prueba otra combinación.")
+X(H_GUIDE, "单击输入框后按组合键。Esc 取消，Backspace 清除。", "點選輸入框後按快速鍵。Esc 取消，Backspace 清除。",
+  "Click a field and press the keys. Esc cancels, Backspace clears.", "キーを入力。Esc で取消、Backspace で解除。",
+  "키를 누르세요. Esc 취소, Backspace 삭제.", "Appuyez sur les touches. Échap annule, retour arrière efface.",
+  "Tasten drücken. Esc bricht ab, Rücktaste löscht.", "Pulsa las teclas. Esc cancela, Retroceso borra.")
+X(H_MISSED, "未收到完整组合键，可能被其他程序拦截。请重试或按 Esc 取消。", "未收到完整快速鍵，可能被其他程式攔截。請重試或按 Esc 取消。",
+  "Incomplete shortcut. Another app may use it. Retry or press Esc.", "キーを取得できません。再試行または Esc。",
+  "단축키를 받지 못했습니다. 다시 시도하거나 Esc를 누르세요.", "Raccourci incomplet. Réessayez ou appuyez sur Échap.",
+  "Unvollständig. Erneut versuchen oder Esc drücken.", "Atajo incompleto. Inténtalo de nuevo o pulsa Esc.")
 X(H_CONFLICT, "该快捷键已占用或无法用于选区，请换一个组合。", "此快速鍵已使用或無法用於選區，請更換。",
   "Shortcut in use or unavailable for selections. Choose another.", "使用中または無効なキーです。", "사용 중이거나 지원하지 않는 단축키입니다.",
   "Raccourci utilisé ou indisponible.", "Tastenkürzel belegt oder nicht verfügbar.", "Atajo ocupado o no disponible.")
@@ -685,7 +701,7 @@ X(U_VERSION,
   "Version %s", "Versión %s")
 X(U_CHECK_BTN, "检查更新", "檢查更新", "Check now", "更新を確認", "지금 확인", "Rechercher", "Jetzt suchen",
   "Buscar")
-X(U_INSTALL_BTN, "立即更新", "立即更新", "Update now", "今すぐ更新", "지금 업데이트", "Mettre à jour",
+X(U_INSTALL_BTN, "下载更新", "下載更新", "Download update", "今すぐ更新", "지금 업데이트", "Mettre à jour",
   "Aktualisieren", "Actualizar")
 X(U_AUTO,
   "自动检查更新", "自動檢查更新", "Check for updates automatically", "自動で更新を確認", "업데이트 자동 확인",
@@ -701,9 +717,9 @@ X(U_PORTABLE,
   "Portable EXE von GitHub herunterladen und nach dem Beenden ersetzen.",
   "Descarga el EXE portátil de GitHub y reemplázalo después de salir.")
 X(U_HINT,
-  "从 GitHub 检查正式版。点击“立即更新”后下载安装包，校验 SHA-256 并重启应用。",
-  "從 GitHub 檢查正式版。按「立即更新」後下載、驗證 SHA-256 並重啟程式。",
-  "Checks GitHub releases. Update now downloads the installer, verifies SHA-256 and restarts the app.",
+  "自动检查仅提示新版本。下载后会校验 SHA-256，经你确认再安装并重启 snipz。",
+  "下載後驗證 SHA-256，確認後才安裝並重新啟動 snipz。",
+  "After SHA-256 verification, confirm to install and restart snipz.",
   "GitHub の正式版を確認します。更新時は SHA-256 を検証し、再起動します。",
   "GitHub에서 확인합니다. 업데이트 시 SHA-256을 검증하고 앱을 다시 시작합니다.",
   "Versions GitHub. La mise à jour vérifie SHA-256 et redémarre l’application.",
@@ -779,6 +795,20 @@ X(K_C_CAP,
 X(SC_UNSET, "（未设置）", "（未設定）", "(none)", "（未設定）", "(없음)", "(aucun)", "(nicht belegt)",
   "(sin asignar)")
 /* the update page's status line */
+X(U_NOTES, "更新日志", "更新日誌", "Release notes", "更新履歴", "변경 사항", "Nouveautés", "Änderungen", "Novedades")
+X(U_RETRY, "重新检查", "重新檢查", "Retry", "再試行", "다시 시도", "Réessayer", "Erneut prüfen", "Reintentar")
+X(U_CHECKED_AT, "上次成功检查", "上次成功檢查", "Last checked", "最終確認", "마지막 확인", "Dernière vérification", "Zuletzt geprüft", "Última consulta")
+X(U_PUBLIC, "当前构建高于公开版。公开版", "目前版本高於公開版。公開版", "Local build is newer. Public version", "公開版より新しいビルドです。公開版",
+  "로컬 버전이 더 높습니다. 공개 버전", "Version locale plus récente. Version publique", "Lokaler Build neuer. Veröffentlicht", "Versión local más reciente. Pública")
+X(U_NOT_READY, "更新包或校验文件暂不可用，请稍后重试。", "更新檔或校驗檔暫不可用，請稍後重試。",
+  "Package or checksum unavailable. Retry later.", "ファイルを確認できません。後で再試行してください。", "파일 확인 실패. 나중에 다시 시도하세요.",
+  "Fichiers indisponibles. Réessayez plus tard.", "Paket oder Prüfsumme nicht verfügbar.", "Paquete o suma no disponible.")
+X(U_VERIFYING, "正在校验 SHA-256…", "正在驗證 SHA-256…", "Verifying SHA-256…", "SHA-256 を検証中…", "SHA-256 확인 중…",
+  "Vérification SHA-256…", "Prüfe SHA-256…", "Verificando SHA-256…")
+X(U_VERIFIED, "已下载，SHA-256 校验通过。", "已下載，SHA-256 驗證通過。", "Downloaded and SHA-256 verified.", "SHA-256 検証済み。",
+  "SHA-256 확인 완료.", "SHA-256 vérifié.", "SHA-256 geprüft.", "SHA-256 verificado.")
+X(U_RESTART, "现在安装并重启 snipz 吗？", "現在安裝並重新啟動 snipz 嗎？", "Install and restart snipz now?", "インストールして snipz を再起動しますか？",
+  "설치 후 snipz를 다시 시작할까요?", "Installer et redémarrer snipz ?", "Jetzt installieren und snipz neu starten?", "¿Instalar y reiniciar snipz?")
 X(U_CHECKING, "正在检查...", "正在檢查...", "Checking...", "確認中...", "확인 중...", "Recherche...",
   "Suche läuft...", "Buscando...")
 X(U_CHECK_FAILED, "检查失败。", "檢查失敗。", "Check failed.", "確認に失敗しました。", "확인 실패.",
@@ -1044,6 +1074,16 @@ X(LONG_FULL, "已经到最大长度", "已達最大長度", "As long as it can g
   "Longueur maximale atteinte", "Maximale Länge erreicht", "Longitud máxima alcanzada")
 
 /* ---- preferences: the text recognition page (settings.c, ocr_get.c) ---- */
+X(O_INCOMPLETE, "缺少 OCR 运行库，现有模型暂不可用", "缺少 OCR 執行階段，模型暫不可用", "OCR runtime missing. Models unavailable.",
+  "OCR ランタイムがありません", "OCR 런타임 없음", "Moteur OCR manquant", "OCR-Laufzeit fehlt", "Falta el motor OCR")
+X(O_GET_HELP, "保存截图后，前往「首选项 → 文字识别」下载安装。", "儲存截圖後，前往「偏好設定 → 文字辨識」安裝。",
+  "Save your capture, then install OCR in Preferences → Text recognition.", "保存後、設定の文字認識からインストールしてください。",
+  "캡처를 저장하고 설정에서 OCR을 설치하세요.", "Enregistrez la capture puis installez le module OCR dans les préférences.",
+  "Aufnahme speichern, dann OCR in den Einstellungen installieren.", "Guarda la captura e instala OCR en Preferencias.")
+X(O_PORTABLE_HELP, "请在程序旁放置完整的 ocr 文件夹，或使用安装版。", "請在程式旁放置完整的 ocr 資料夾，或使用安裝版。",
+  "Place the complete ocr folder beside snipz.exe or use the installer.", "ocr フォルダーを配置するか、インストーラーを使用してください。",
+  "ocr 폴더를 추가하거나 설치 버전을 사용하세요.", "Ajoutez le dossier ocr complet ou installez snipz.",
+  "Vollständigen ocr-Ordner hinzufügen oder snipz installieren.", "Añade la carpeta ocr completa o instala snipz.")
 X(O_STATE_NONE, "文字识别模块：未安装", "文字辨識模組：未安裝", "Text recognition module: not installed", "文字認識モジュール: 未インストール",
   "텍스트 인식 모듈: 설치되지 않음", "Module de reconnaissance de texte : non installé", "Texterkennungsmodul: nicht installiert",
   "Módulo de reconocimiento de texto: no instalado")

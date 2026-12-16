@@ -29,6 +29,7 @@
 #include "image.h"
 #include "lang.h"
 #include "settings.h"
+#include "update.h"
 #include "shot.h"
 #include "ov_layout.inc"
 #include <dwmapi.h>
@@ -336,7 +337,16 @@ static bool module_there(void)
     ocr_refresh();
     if (ocr_there)
         return true;
-    settings_open(L"ocr"); /* where it can be downloaded */
+    if (ov_active()) {
+        /* A settings window behind the topmost overlay looks like a dead shortcut.
+         * Keep the selection and annotations intact. Never start a download here. */
+        POINT at = {0};
+        GetCursorPos(&at);
+        notice_corner(ocr_missing_engine() ? T(O_INCOMPLETE) : T(O_STATE_NONE),
+                      update_installed_copy() ? T(O_GET_HELP) : T(O_PORTABLE_HELP), at, 4800);
+    } else {
+        settings_open(L"ocr");
+    }
     return false;
 }
 

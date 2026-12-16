@@ -214,6 +214,16 @@ static int shortcut_tests(void)
         on_key('C', 0);
     }
     if (panels != 1 || copies != 1) return 208;
+    cfg.mod[HK_LOCAL_COPY] = MOD_CONTROL | MOD_ALT;
+    qa_set_config(&cfg);
+    keys[VK_SHIFT] = 0;
+    keys[VK_MENU] = 128;
+    SetKeyboardState(keys);
+    on_key('C', 0);
+    if (panels != 1 || copies != 2) return 231;
+    keys[VK_MENU] = 0;
+    keys[VK_SHIFT] = 128;
+    SetKeyboardState(keys);
     cfg.vk[HK_OCR] = VK_F6;
     cfg.vk[HK_LOCAL_OCR] = VK_F4;
     cfg.mod[HK_LOCAL_OCR] = 0;
@@ -229,7 +239,7 @@ static int shortcut_tests(void)
     SetKeyboardState(keys);
     on_key(VK_F4, 0);
     SetKeyboardState(old);
-    if (panels != 2 || copies != 1 || closed != 3) return 210;
+    if (panels != 2 || copies != 2 || closed != 3) return 210;
     const WCHAR *tip = tip_text(B_OCR, 0);
     if (lstrlenW(tip) < 2 || lstrcmpW(tip + lstrlenW(tip) - 2, L"F4")) return 211;
     config_defaults(&cfg);
@@ -555,6 +565,9 @@ static bool documentation_sample(bool privacy)
 int WINAPI __wrap_wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
 {
     (void)prev; (void)cmd; (void)show;
+    extern int settings_tests(HINSTANCE);
+    int settings_result = settings_tests(inst);
+    if (settings_result) return settings_result;
     const int sizes[] = {16,20,24,32,40,48,64,128,256};
     for (int i = 0; i < COUNTOF(sizes); i++) {
         int size = sizes[i];

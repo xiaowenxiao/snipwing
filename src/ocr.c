@@ -122,6 +122,14 @@ bool ocr_profile_available(int profile)
            find_file(dir, ocr_model_name(profile, true), path, COUNTOF(path));
 }
 
+bool ocr_missing_engine(void)
+{
+    WCHAR dir[MAX_PATH * 2], path[MAX_PATH * 2];
+    ocr_dir(dir, COUNTOF(dir));
+    return !find_file(dir, L"onnxruntime.dll", path, COUNTOF(path)) &&
+           find_file(dir, L"PP-OCRv6_*.onnx", path, COUNTOF(path));
+}
+
 bool ocr_installed(void)
 {
     return ocr_profile_available(OCR_TINY);

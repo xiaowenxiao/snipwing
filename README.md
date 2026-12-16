@@ -7,7 +7,7 @@
 **snipz 闪截** · Windows 10 / 11 x64<br>
 截图标注、贴图、滚动长截图与本地 OCR
 
-<a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1215.40319/snipz_26.1215.40319_win_setup_amd64.exe"><img src="pics/setup.svg" width="208" alt="下载安装版 · 425 KiB"></a> <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1215.40319/snipz_26.1215.40319_portable_x64.exe"><img src="pics/portable.svg" width="208" alt="下载便携版 · 342 KiB"></a>
+<a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1216.66835/snipz_26.1216.66835_win_setup_amd64.exe"><img src="pics/setup.svg" width="208" alt="下载安装版 · 436.5 KiB"></a> <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1216.66835/snipz_26.1216.66835_portable_x64.exe"><img src="pics/portable.svg" width="208" alt="下载便携版 · 353 KiB"></a>
 
 [最新版](https://github.com/xiaowenxiao/snipz/releases/latest) · [使用指南](docs/README.zh-CN.md) · [English](docs/README.en.md) · [反馈](https://github.com/xiaowenxiao/snipz/issues) · [MIT](LICENSE)
 
@@ -44,9 +44,9 @@
 
 ## 轻量常驻
 
-| 便携版 | 安装包 | 空闲专用工作集 |
+| 便携版 | 安装包 | 空闲专用工作集（旧版实测） |
 | :---: | :---: | :---: |
-| **342 KiB** | **425 KiB** | **约 18.8 MiB** |
+| **353 KiB** | **436.5 KiB** | **约 18.8 MiB** |
 
 - **原生实现**　C 和 x86-64 汇编直接调用 Windows 接口。截图、标注、贴图无需安装 OCR 模型。
 - **快速捕获**　后台线程提前初始化图形设备。支持 DXGI 时在 GPU 上合成画面，无法捕获的屏幕可回退到 GDI。
@@ -66,7 +66,7 @@
 - **日常使用选安装版**，包含命令行工具、开机启动选项和 OCR 模块管理。
 - **临时使用选便携版**，下载 EXE 即可运行。
 
-首页按钮对应 [v26.1215.40319](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1215.40319)。两种版本均不含模型，当前 EXE 未做 Windows 数字签名。可从同一发布页下载 `SHA256SUMS.txt` 核对文件。
+首页按钮对应 [v26.1216.66835](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1216.66835)。两种版本均不含模型，当前 EXE 未做 Windows 数字签名。可从同一发布页下载 `SHA256SUMS.txt` 核对文件。
 
 <details>
 <summary><b>怎么安装 OCR？截图会上传吗？</b></summary>
@@ -80,7 +80,7 @@
 
 右键托盘图标选择「检查更新」，也可以打开「首选项 → 更新」。默认开启自动检查。启用托盘时，启动约 1 分钟后检查，此后每 24 小时检查一次，只提示，不自动安装。
 
-- 安装版点击「立即更新」，下载并核对 SHA-256 后安装和重启。重启前请保存贴图。
+- 安装版可先查看「更新日志」。点击「下载更新」后校验 SHA-256，经你确认再安装和重启。重启前请保存贴图。
 - 便携版点击「前往下载」，退出后替换原文件。
 - 从旧品牌迁移时，请先备份配置与 OCR 文件，退出旧版并关闭其开机启动，再按[迁移说明](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1215.40319)手动安装一次，避免热键冲突。
 

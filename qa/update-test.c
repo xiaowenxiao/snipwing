@@ -10,6 +10,14 @@ int main(int argc, char **argv)
 {
     UpdateResult r = {.tag = L"v26.1214.65068"};
     WCHAR name[80], path[MAX_PATH];
+    UpdateResult probe = {0};
+    CHECK(latest_redirect(&probe, L"https://github.com/xiaowenxiao/snipz/releases/tag/v26.1216.64759"));
+    CHECK(probe.state == UPD_NEWER && !lstrcmpW(probe.tag, L"v26.1216.64759"));
+    CHECK(latest_redirect(&probe, L"https://github.com/xiaowenxiao/snipz/releases/tag/v25.0101.00001"));
+    CHECK(probe.state == UPD_LATEST);
+    CHECK(!latest_redirect(&probe, L"https://github.com/other/snipz/releases/tag/v26.1216.64759"));
+    CHECK(!latest_redirect(&probe, L"https://github.com/xiaowenxiao/snipz/releases/tag/v26.1216.64759?test"));
+    CHECK(!latest_redirect(&probe, L"http://github.com/xiaowenxiao/snipz/releases/tag/v26.1216.64759"));
     CHECK(release_tag(r.tag) && !release_tag(L"26.1214.65068") && !release_tag(L"v26.1214.65068-rc"));
     CHECK(!release_tag(L"v26.1/14.65068") && !release_tag(L"v26.1214.6506a"));
     CHECK(!release_tag(L"v26.1314.65068") && !release_tag(L"v26.1214.86400"));
@@ -44,6 +52,12 @@ int main(int argc, char **argv)
             CHECK(!update_download(&r, path, MAX_PATH, NULL, NULL));
         else {
             CHECK(update_download(&r, path, MAX_PATH, NULL, NULL));
+            HANDLE verified = update_lock_setup(path, r.digest);
+            CHECK(verified != NULL);
+            CHECK(CreateFileW(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL) == INVALID_HANDLE_VALUE);
+            CloseHandle(verified);
+            r.digest[0] ^= 1;
+            CHECK(!update_lock_setup(path, r.digest));
             CHECK(DeleteFileW(path));
         }
     }

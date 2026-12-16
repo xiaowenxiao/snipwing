@@ -41,4 +41,4 @@ if ($LASTEXITCODE) { throw 'Overlay test compile failed' }
 $p = Start-Process -FilePath "$PWD\build\qa\interaction-test.exe" -WorkingDirectory $PWD.Path -PassThru -WindowStyle Hidden
 if (!$p.WaitForExit(30000)) { Stop-Process -Id $p.Id; throw 'Overlay test timed out' }
 if ($p.ExitCode -ne 0) { throw "Overlay regression $($p.ExitCode), see qa/overlay-test.c and qa/qa_scroll.c" }
-'PASS: editing, recovery, OCR shortcuts and submission, settings, DPI, toolbar layout and hit tests'
+'PASS: editing, recovery, OCR shortcuts and submission, shortcut conflicts, recording feedback, update dialogs, settings, DPI, toolbar layout and hit tests'

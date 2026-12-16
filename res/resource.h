@@ -67,6 +67,12 @@
 #define IDC_HK_STATE4 163
 #define IDC_HK_STATE5 164
 #define IDC_HK_STATE6 165
+#define IDC_HK_STATE7 166
+#define IDC_HK_STATE8 167
+#define IDC_HK_FEEDBACK 252
+#define IDC_U_BAR 253
+#define IDC_U_NOTES 254
+#define IDC_U_TIME 255
 
 #define IDD_SHORTCUTS 170
 #define IDC_LIST 171
