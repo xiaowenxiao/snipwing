@@ -7,7 +7,7 @@
 **snipz 闪截** · Windows 10 / 11 x64<br>
 截图标注、贴图、滚动长截图与本地 OCR
 
-<a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1216.66835/snipz_26.1216.66835_win_setup_amd64.exe"><img src="pics/setup.svg" width="208" alt="下载安装版 · 436.5 KiB"></a> <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1216.66835/snipz_26.1216.66835_portable_x64.exe"><img src="pics/portable.svg" width="208" alt="下载便携版 · 353 KiB"></a>
+<a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1218.50731/snipz_26.1218.50731_win_setup_amd64.exe"><img src="pics/setup.svg" width="208" alt="下载安装版 · 437 KiB"></a> <a href="https://github.com/xiaowenxiao/snipz/releases/download/v26.1218.50731/snipz_26.1218.50731_portable_x64.exe"><img src="pics/portable.svg" width="208" alt="下载便携版 · 353.5 KiB"></a>
 
 [最新版](https://github.com/xiaowenxiao/snipz/releases/latest) · [使用指南](docs/README.zh-CN.md) · [English](docs/README.en.md) · [反馈](https://github.com/xiaowenxiao/snipz/issues) · [MIT](LICENSE)
 
@@ -24,6 +24,7 @@
 ## 框选之后
 
 - **标出重点**　点工具图标直接画，点右下角小三角即可预览形状和四种箭头。
+- **聚光灯**　选中任意矩形或椭圆框，单独调整描边颜色和粗细。新框沿用上次手动选择的颜色。
 - **贴在屏幕上**　按 <kbd>Ctrl</kbd> + <kbd>T</kbd>，切换窗口时仍能对照原图。滚轮缩放，双击关闭。
 - **截完整页**　按 <kbd>Ctrl</kbd> + <kbd>L</kbd>，手动滚动页面，snipz 自动拼接。
 - **提取文字和表格**　框选后或选中贴图时，按 <kbd>Shift</kbd> + <kbd>C</kbd> 查看识别结果，按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> 直接复制文字。表格可复制到电子表格或转成 Markdown。
@@ -46,7 +47,7 @@
 
 | 便携版 | 安装包 | 空闲专用工作集（旧版实测） |
 | :---: | :---: | :---: |
-| **353 KiB** | **436.5 KiB** | **约 18.8 MiB** |
+| **353.5 KiB** | **437 KiB** | **约 18.8 MiB** |
 
 - **原生实现**　C 和 x86-64 汇编直接调用 Windows 接口。截图、标注、贴图无需安装 OCR 模型。
 - **快速捕获**　后台线程提前初始化图形设备。支持 DXGI 时在 GPU 上合成画面，无法捕获的屏幕可回退到 GDI。
@@ -66,7 +67,7 @@
 - **日常使用选安装版**，包含命令行工具、开机启动选项和 OCR 模块管理。
 - **临时使用选便携版**，下载 EXE 即可运行。
 
-首页按钮对应 [v26.1216.66835](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1216.66835)。两种版本均不含模型，当前 EXE 未做 Windows 数字签名。可从同一发布页下载 `SHA256SUMS.txt` 核对文件。
+首页按钮对应 [v26.1218.50731](https://github.com/xiaowenxiao/snipz/releases/tag/v26.1218.50731)。两种版本均不含模型，当前 EXE 未做 Windows 数字签名。可从同一发布页下载 `SHA256SUMS.txt` 核对文件。
 
 <details>
 <summary><b>怎么安装 OCR？截图会上传吗？</b></summary>

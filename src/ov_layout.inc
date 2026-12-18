@@ -54,7 +54,9 @@
 #define SPOT_MEDIUM                  4
 #define SPOT_DARK                    5
 #define SPOT_OUTLINE                 6
-#define SPOT_HOLE_BYTES              28
+#define SPOT_HOLE_BYTES              36
+#define SPOT_HOLE_COLOR              20
+#define SPOT_HOLE_WIDTH              24
 #define SPOT_HOLE_SHAPE              16
 #define OP_ADD                       0
 #define OP_DEL                       1
@@ -143,6 +145,7 @@
 #define AN_NTEXT                     40
 #define AN_NUM                       44
 #define AN_ARROW_STYLE               AN_NUM /* these tools never share an annotation */
+#define AN_SPOT_OUTLINE              AN_BEND /* only arrows use bend */
 #define AN_SPOT_SHAPE                AN_NUM
 #define AN_PRIVACY_MODE              AN_NUM
 #define AN_BYTES                     48
@@ -287,7 +290,8 @@
 #define OV_CLICK_NOPS                 2796
 #define OV_PRIVACY_MODE               2800
 #define OV_LAST_PRIVACY_MODE          2804
-#define OV_BYTES                     2808
+#define OV_SPOT_SIZE_IDX             2808
+#define OV_BYTES                     2816
 
 /* element sizes */
 #define OV_FONTS_BYTES               16

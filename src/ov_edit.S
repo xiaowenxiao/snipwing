@@ -843,14 +843,17 @@ FUNC ove_hit
         mov eax, ecx
         jmp .Lh_ret
 
-.Lh_spot:                                       /* 1 near its edge, as a rectangle of width 0; */
+.Lh_spot:                                       /* 1 near the full stroke, 2 in the clear interior */
         cmp dword ptr [rbx + AN_SPOT_SHAPE], 0
         jne .Lh_spot_ellipse
         CORNERS                                 /* 2 inside it, where anything else comes first */
         MDIST
         mov ecx, dword ptr [rsi + CX_S4]
         mov edx, ecx
-        neg ecx
+        cmp dword ptr [rbx + AN_SPOT_OUTLINE], 0
+        je 1f
+        add edx, dword ptr [rbx + AN_SIZE]
+1:      neg ecx
         cmp eax, ecx
         jl .Lh_no
         xor ecx, ecx
@@ -862,6 +865,9 @@ FUNC ove_hit
         mov rcx, rdi
         mov rdx, qword ptr [rsi + CX_PX]
         mov r8d, dword ptr [rsi + CX_S4]
+        xor r9d, r9d
+        cmp dword ptr [rbx + AN_SPOT_OUTLINE], 0
+        cmovne r9d, dword ptr [rbx + AN_SIZE]
         call spotlight_hit
         jmp .Lh_ret
 
@@ -2055,7 +2061,7 @@ ENDF
 
 /* ---- style of the pick ------------------------------------------------------------- */
 
-/* void choose_spotlight_style(POINT p): dim and outline are shared by all holes. */
+/* void choose_spotlight_style(POINT p): only dimming is shared by all holes. */
 FUNC choose_spotlight_style
         PUSHREG rbx
         PUSHREG rsi
@@ -2065,6 +2071,7 @@ FUNC choose_spotlight_style
         mov ebx, -1
         mov rdx, rcx
         mov r8d, dword ptr OV(OV_SPOT_SHAPE)
+        mov r9d, dword ptr OV(OV_SPOT_OUTLINE)
         movsxd rax, dword ptr OV(OV_PICK)
         test eax, eax
         js 1f
@@ -2073,10 +2080,10 @@ FUNC choose_spotlight_style
         jne 1f
         mov ebx, dword ptr OV(OV_PICK)
         mov r8d, dword ptr [rax + AN_SPOT_SHAPE]
+        mov r9d, dword ptr [rax + AN_SPOT_OUTLINE]
 1:      mov rcx, qword ptr OV(OV_HWND)
+        mov dword ptr [rsp + 32], r9d
         mov r9d, dword ptr OV(OV_SPOT_DIM)
-        mov eax, dword ptr OV(OV_SPOT_OUTLINE)
-        mov dword ptr [rsp + 32], eax
         call spotlight_menu
         test eax, eax
         jz .Lss_ret
@@ -2098,15 +2105,20 @@ FUNC choose_spotlight_style
         call annotation_settings_save
         jmp .Lss_rebuild
 .Lss_outline:
+        mov esi, -1                     /* toggle this outline in the same undo path */
+        test ebx, ebx
+        jns .Lss_edit
         xor dword ptr OV(OV_SPOT_OUTLINE), 1
         call annotation_settings_save
-        jmp .Lss_rebuild
+        jmp .Lss_tool
 .Lss_shape:
         lea esi, [rax - SPOT_RECT]
+        test ebx, ebx
+        jns .Lss_edit
         mov dword ptr OV(OV_SPOT_SHAPE), esi
         call annotation_settings_save
-        test ebx, ebx
-        js .Lss_tool
+        jmp .Lss_tool
+.Lss_edit:
         cmp ebx, dword ptr OV(OV_PICK)
         jne .Lss_ret
         movsxd rdi, ebx
@@ -2124,7 +2136,11 @@ FUNC choose_spotlight_style
         call op_push
         test al, al
         jz .Lss_ret
-        mov dword ptr [rdi + AN_SPOT_SHAPE], esi
+        test esi, esi
+        jns 1f
+        xor dword ptr [rdi + AN_SPOT_OUTLINE], 1
+        jmp .Lss_rebuild
+1:      mov dword ptr [rdi + AN_SPOT_SHAPE], esi
 .Lss_rebuild:
         inc dword ptr OV(OV_ACT_VER)
         call canvas_rebuild
@@ -2207,6 +2223,9 @@ FUNC prop_size_idx
 .Lpz_ret:
         ret
 .Lpz_cur:
+        mov eax, dword ptr OV(OV_SPOT_SIZE_IDX)
+        cmp dword ptr OV(OV_TOOL), T_SPOT
+        je .Lpz_ret
         mov eax, dword ptr OV(OV_SIZE_IDX)
         mov edx, dword ptr OV(OV_ARROW_SIZE_IDX)
         cmp dword ptr OV(OV_TOOL), T_ARROW
@@ -2223,8 +2242,6 @@ FUNC prop_color_idx
         test eax, eax
         js .Lpo_cur
         ANNP rdx, rax
-        cmp dword ptr [rdx + AN_TOOL], T_SPOT
-        je .Lpo_spot
         mov ecx, dword ptr [rdx + AN_COLOR]
         jmp .Lpo_find
 .Lpo_te:
@@ -2423,6 +2440,18 @@ FUNC apply_arrow_style
         ret
 ENDF
 
+/* The property buttons and wheel both edit the pick or the next frame's defaults. */
+FUNC spot_size_set
+        ENDPROLOG
+        cmp dword ptr OV(OV_PICK), 0
+        jl 1f
+        mov edx, -1
+        jmp pick_style
+1:      mov dword ptr OV(OV_SPOT_SIZE_IDX), ecx
+        mov dword ptr OV(OV_SPOT_OUTLINE), 1
+        jmp annotation_settings_save
+ENDF
+
 /* void pick_style(int size_idx, int color_idx): restyle the pick (-1 keeps that part) */
 FUNC pick_style
         PUSHREG rbx
@@ -2454,6 +2483,11 @@ FUNC pick_style
         lea r9, [rip + kColors]
         mov edi, dword ptr [r9 + rdx*4]
 .Lst_cmp:
+        cmp r8d, T_SPOT
+        jne 1f
+        cmp dword ptr [rbx + AN_SPOT_OUTLINE], 0
+        je .Lst_do                     /* choosing a stroke reveals a hidden outline */
+1:
         cmp esi, dword ptr [rbx + AN_SIZE]
         jne .Lst_do
         cmp edi, dword ptr [rbx + AN_COLOR]
@@ -2472,7 +2506,10 @@ FUNC pick_style
         jz .Lst_ret
         mov dword ptr [rbx + AN_SIZE], esi
         mov dword ptr [rbx + AN_COLOR], edi
-        mov byte ptr OV(OV_NUDGING), 0
+        cmp dword ptr [rbx + AN_TOOL], T_SPOT
+        jne 1f
+        mov dword ptr [rbx + AN_SPOT_OUTLINE], 1
+1:      mov byte ptr OV(OV_NUDGING), 0
         inc dword ptr OV(OV_ACT_VER)
 .Lst_ret:
         add rsp, 80

@@ -1866,6 +1866,11 @@ FUNC begin_draw
         jne 2f
         mov eax, dword ptr OV(OV_SPOT_SHAPE)
         mov dword ptr OV(OV_ACT + AN_SPOT_SHAPE), eax
+        mov eax, dword ptr OV(OV_SPOT_OUTLINE)
+        mov dword ptr OV(OV_ACT + AN_SPOT_OUTLINE), eax
+        mov eax, dword ptr OV(OV_SPOT_COLOR_IDX)
+        mov edx, dword ptr OV(OV_SPOT_SIZE_IDX)
+        jmp 1f
 2:
         mov eax, dword ptr OV(OV_COLOR_IDX)
         mov edx, dword ptr OV(OV_SIZE_IDX)
@@ -2415,6 +2420,8 @@ FUNC on_button
         cmp eax, 3
         jae 2f
         call prop_tool
+        cmp eax, T_SPOT
+        je .Lob_spot_size
         cmp eax, T_ARROW
         lea eax, [rbx - B_SIZE]
         jne .Lob_shared_size
@@ -2450,14 +2457,18 @@ FUNC on_button
         mov edx, eax
         call pick_style
         jmp .Lob_refresh
+.Lob_spot_size:
+        lea ecx, [rbx - B_SIZE]
+        call spot_size_set
+        jmp .Lob_refresh
 .Lob_spot_color:
         lea eax, [rbx - B_COLOR]
+        /* Explicit color choices also set the next frame's default. Picking alone never does. */
         mov dword ptr OV(OV_SPOT_COLOR_IDX), eax
         mov dword ptr OV(OV_SPOT_OUTLINE), 1
         call annotation_settings_save
-        inc dword ptr OV(OV_ACT_VER)
-        call canvas_rebuild
-        jmp .Lob_refresh
+        lea eax, [rbx - B_COLOR]
+        jmp .Lob_pick_color
 .Lob_arrow_menu:
         mov rcx, qword ptr OV(OV_CUR)
         call choose_arrow_style

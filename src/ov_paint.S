@@ -139,7 +139,7 @@
 .Lpb_of: .byte 0, PB_SHAPES | PB_SIZES | PB_COLORS, PB_SHAPES | PB_SIZES | PB_COLORS
          .byte PB_SIZES | PB_COLORS, PB_ARROWS | PB_SIZES | PB_COLORS
          .byte PB_SIZES | PB_COLORS, PB_SIZES | PB_COLORS, PB_SIZES | PB_PRIVACY, PB_SIZES | PB_COLORS, PB_SIZES | PB_COLORS
-         .byte PB_SHAPES | PB_SPOT | PB_COLORS, PB_SIZES | PB_COLORS
+         .byte PB_SHAPES | PB_SPOT | PB_SIZES | PB_COLORS, PB_SIZES | PB_COLORS
         .if . - .Lpb_of - T_COUNT
         .error "one entry per tool"
         .endif

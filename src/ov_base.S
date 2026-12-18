@@ -701,14 +701,13 @@ FUNC text_size
 ENDF
 
 /* int tool_px(int tool, int idx): the tool's size table entry, scaled; the magnifier's
- * factor, 2, 3 or 4 at any scale; 0 for the spotlight, which has no size */
+ * factor, 2, 3 or 4 at any scale */
 FUNC tool_px
         ENDPROLOG
         xor r8d, r8d
-        cmp ecx, T_SPOT
-        jb 1f
+        cmp ecx, T_LENS
+        jne 1f
         lea eax, [rdx + LENS_Z0]
-        cmove eax, r8d
         ret
 1:      lea eax, [rcx - T_PEN]          /* marker, mosaic, text, number: tables 1..4 */
         cmp eax, 4
@@ -1691,6 +1690,12 @@ ENDF
         STORE_RECT r13, eax, edx, r8d, r9d
         mov eax, dword ptr [\a + AN_SPOT_SHAPE]
         mov dword ptr [r13 + SPOT_HOLE_SHAPE], eax
+        mov eax, dword ptr [\a + AN_COLOR]
+        mov dword ptr [r13 + SPOT_HOLE_COLOR], eax
+        xor eax, eax
+        cmp dword ptr [\a + AN_SPOT_OUTLINE], 0
+        cmovne eax, dword ptr [\a + AN_SIZE]
+        mov dword ptr [r13 + SPOT_HOLE_WIDTH], eax
         add r13, SPOT_HOLE_BYTES
         inc dword ptr [rsp + AR_N]
 .endm
@@ -1772,14 +1777,6 @@ FUNC anno_render
         mov rdx, r12
         mov r8d, dword ptr [rsp + AR_N]
         mov r9d, dword ptr o(OV_SPOT_DIM)
-        movsxd rax, dword ptr o(OV_SPOT_COLOR_IDX)
-        lea r10, [rip + kColors]
-        mov eax, dword ptr [r10 + rax*4]
-        cmp dword ptr o(OV_SPOT_OUTLINE), 0
-        jne 1f
-        mov eax, -1
-1:
-        mov dword ptr [rsp + 32], eax
         call spotlight_draw
         jmp .Lar_ret
 .Lar_box:                               /* mosaic, magnifier */

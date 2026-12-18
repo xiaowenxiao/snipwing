@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "draw.h"
 #include "lang.h"
 #include "ov_layout.inc"
@@ -5,14 +6,19 @@
 typedef struct {
     RECT box;
     int ellipse;
+    uint32_t color;
+    int width; /* zero hides the outline */
     float left, right;
 } SpotHole;
 
 _Static_assert(sizeof(SpotHole) == SPOT_HOLE_BYTES, "spotlight scratch layout");
 
+_Static_assert(offsetof(SpotHole, color) == SPOT_HOLE_COLOR && offsetof(SpotHole, width) == SPOT_HOLE_WIDTH,
+               "spotlight style offsets");
+
 static float square(float x) { return x * x; }
 
-int spotlight_hit(const POINT *points, POINT pixel, int tolerance)
+int spotlight_hit(const POINT *points, POINT pixel, int tolerance, int width)
 {
     RECT box = rect_corners(points[0], points[1]);
     float rx = (box.right - box.left) * .5f, ry = (box.bottom - box.top) * .5f;
@@ -20,6 +26,7 @@ int spotlight_hit(const POINT *points, POINT pixel, int tolerance)
     float y = pixel.y + .5f - (box.top + ry);
     if (square(x / (rx + tolerance)) + square(y / (ry + tolerance)) > 1.f)
         return 0;
+    tolerance += width; /* the stroke extends inward only */
     if (rx > tolerance && ry > tolerance
         && square(x / (rx - tolerance)) + square(y / (ry - tolerance)) < 1.f)
         return 2;
@@ -82,7 +89,7 @@ static void shade_gap(const Surf *s, int y, float left, float right, int opacity
     *coverage = right - last;
 }
 
-void spotlight_draw(const Surf *s, SpotHole *holes, int count, int dim, int outline_color)
+void spotlight_draw(const Surf *s, SpotHole *holes, int count, int dim)
 {
     static const int opacity[] = {128, 77, 179};
     int alpha = opacity[dim];
@@ -117,16 +124,19 @@ void spotlight_draw(const Surf *s, SpotHole *holes, int count, int dim, int outl
         if (coverage > 0.f)
             shade(s, y, edge, edge + 1, (int)(alpha * coverage + .5f));
     }
-    if (outline_color < 0)
-        return;
     for (int i = 0; i < count; i++) {
         RECT b = holes[i].box;
+        int width = holes[i].width;
+        if (width <= 0 || b.right <= b.left || b.bottom <= b.top)
+            continue;
+        uint32_t color = holes[i].color;
         if (holes[i].ellipse) {
             float rx = (b.right - b.left) * .5f, ry = (b.bottom - b.top) * .5f;
-            d_ellipse(s, b.left + rx, b.top + ry, MAXI(0.f, rx - 1.f), MAXI(0.f, ry - 1.f),
-                      2.f, (uint32_t)outline_color, 255);
+            float stroke = MINI((float)width, MINI(rx, ry));
+            d_ellipse(s, b.left + rx, b.top + ry, rx - stroke * .5f, ry - stroke * .5f,
+                      stroke, color, 255);
         } else {
-            d_frame(s, b, 2, (uint32_t)outline_color);
+            d_frame(s, b, MINI(width, MINI(b.right - b.left, b.bottom - b.top)), color);
         }
     }
 }

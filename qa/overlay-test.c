@@ -415,6 +415,7 @@ static int preview_tests(void)
         if (get_int(OV_TOOL) != tool || (k>=3 && prop_arrow_style()!=k-3)) return 80;
         memset(vis, 0, VIS_BYTES);
         place_toolbar(vis);
+        if (tool == T_SPOT && !(O[OV_VIS+VIS_PB_RUNS] & PB_SIZES)) return 246;
         RECT main, props;
         memcpy(&main, O+OV_VIS+VIS_TB, sizeof main);
         memcpy(&props, O+OV_VIS+VIS_PB, sizeof props);
@@ -562,6 +563,95 @@ static bool documentation_sample(bool privacy)
     return ok;
 }
 
+static int spot_command, spot_checked;
+int __wrap_spotlight_menu(HWND owner, POINT p, int shape, int dim, int outline)
+{
+    spot_checked = outline;
+    return spot_command;
+}
+
+static void draw_spot(int x, int shape, int color, int size)
+{
+    pick_clear();
+    put_int(OV_SPOT_SHAPE, shape);
+    if (color >= 0) on_button(B_COLOR + color);
+    on_button(B_SIZE + size);
+    begin_draw((POINT){x, 100});
+    POINT *pts;
+    memcpy(&pts, O + OV_ACT + AN_PT, sizeof pts);
+    pts[1] = (POINT){x + 199, 259};
+    end_draw();
+    pick_clear();
+}
+
+static int spotlight_tests(void)
+{
+    extern int prop_size_idx(void), prop_color_idx(void);
+    extern void annos_reset(void), canvas_free(void);
+    put_int(OV_TOOL, T_SPOT);
+    put_int(OV_GEOMETRY_TOOL, T_SPOT);
+    draw_spot(80, 0, 0, 0);
+    draw_spot(380, 1, 4, 2);
+    if (get_int(OV_NANN) != 2) return 233;
+    pick_set(0);
+    if (prop_size_idx() != 0 || prop_color_idx() != 0) return 234;
+    on_button(B_COLOR + 3);
+    on_button(B_SIZE + 2);
+    on_wheel(-120);
+    if (prop_size_idx() != 1 || prop_color_idx() != 3) return 235;
+    undo();
+    pick_set(0);
+    if (prop_size_idx() != 2) return 236;
+    redo();
+    pick_set(0);
+    if (prop_size_idx() != 1) return 237;
+    spot_command = SPOT_OUTLINE;
+    on_button(B_SPOT_OPTIONS);
+    if (!spot_checked) return 238;
+    Img out = {0};
+    pick_clear(); /* finish() commits the selected layer before output_image */
+    if (!output_image(&out)) return 247;
+    if ((out.px[180*W+80] & 0xffffff) != pixels[180*W+80] ||
+        (out.px[180*W+384] & 0xffffff) != 0x1e88e5) return 239;
+    img_destroy(&out);
+    pick_set(0);
+    on_button(B_COLOR + 1); /* orange on an existing frame also sets the next color */
+    pick_set(1);
+    if (prop_color_idx() != 4 || prop_size_idx() != 2) return 240;
+    pick_clear();
+    if (prop_color_idx() != 1 || prop_size_idx() != 2) return 241;
+    draw_spot(680, 0, -1, 0);
+    pick_set(2);
+    if (prop_color_idx() != 1) return 249;
+    pick_clear();
+    if (!output_image(&out)) return 242;
+    for (int x = 0; x < 10; x++) {
+        uint32_t *row = out.px + 180*W;
+        if ((row[80+x] & 0xffffff) != (x < 4 ? 0xfb8c00 : pixels[180*W+80+x])) return 243;
+        if ((row[680+x] & 0xffffff) != (x < 2 ? 0xfb8c00 : pixels[180*W+680+x])) return 244;
+    }
+    if (!image_save(L"build\\qa\\spotlights.png",out.px,out.w,out.w,out.h)) return 245;
+    img_destroy(&out);
+    pick_set(2);
+    on_button(B_COLOR + 3);
+    pick_set(0);
+    if (prop_color_idx() != 1) return 250;
+    draw_spot(680, 0, -1, 0);
+    pick_set(3);
+    if (prop_color_idx() != 3) return 251;
+    pick_clear();
+    undo(); /* remove the extra frame before the overlap checks */
+    /* Two borders six pixels apart: the visible thick one wins at its inner edge. */
+    extern int anno_at(POINT p, bool skip_spots);
+    draw_spot(74, 0, 5, 2);
+    draw_spot(374, 1, 5, 2);
+    if (anno_at((POINT){80,180}, false) != 3 || anno_at((POINT){380,180}, false) != 4)
+        return 248;
+    annos_reset();
+    canvas_free();
+    return 0;
+}
+
 int WINAPI __wrap_wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
 {
     (void)prev; (void)cmd; (void)show;
@@ -598,6 +688,8 @@ int WINAPI __wrap_wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     put_int(tile + TILE_PITCH, W * sizeof(*pixels));
     for (int i = 0; i < W * H; i++)
         pixels[i] = 0xd2e8f7;
+    int spot_result = spotlight_tests();
+    if (spot_result) return spot_result;
     RECT boxes[] = {{5, 8, 40, 41}, {48, 8, 83, 41}, {91, 8, 126, 41}};
     for (int mode = 0; mode < 3; mode++) {
         RECT r = boxes[mode];

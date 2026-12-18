@@ -4,6 +4,6 @@
     <path d="M23 13v12m-5-5 5 5 5-5m-13 6v4h16v-4" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     <text x="43" y="27" font-size="15" font-weight="650">下载便携版</text>
     <path d="M132 14v16" stroke="#ffffff" opacity=".25"/>
-    <text x="162" y="26.5" font-size="12.5" font-weight="500" text-anchor="middle">353 KiB</text>
+    <text x="162" y="26.5" font-size="12.5" font-weight="500" text-anchor="middle">353.5 KiB</text>
   </g>
 </svg>

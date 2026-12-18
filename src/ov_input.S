@@ -887,8 +887,15 @@ FUNC on_wheel
         call prop_privacy_mode
         cmp eax, 2
         je .Lwh_ret
-2:      cmp esi, T_SPOT                 /* a spotlight has no size, picked or as the tool */
-        je .Lwh_refresh
+2:      cmp esi, T_SPOT
+        jne 3f
+        call prop_size_idx
+        add eax, ebx
+        mov edx, 2
+        CLAMP0 ecx, eax, edx, r8d
+        call spot_size_set
+        jmp .Lwh_refresh
+3:
         cmp dword ptr [rip + O + OV_PICK], 0
         jl .Lwh_tool
         cmp dword ptr [rip + O + OV_DRAG], DR_NONE

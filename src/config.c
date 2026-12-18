@@ -19,6 +19,7 @@ static const struct {
     {L"spotlight_shape", OV_SPOT_SHAPE, 0, 1},
     {L"spotlight_dimming", OV_SPOT_DIM, 0, 2},
     {L"spotlight_outline", OV_SPOT_OUTLINE, 0, 1},
+    {L"spotlight_size", OV_SPOT_SIZE_IDX, 0, 2},
     {L"spotlight_color", OV_SPOT_COLOR_IDX, 7, 7},
     {L"privacy_mode", OV_LAST_PRIVACY_MODE, 0, 2},
     {L"arrow_style", OV_ARROW_STYLE, 0, 3},
